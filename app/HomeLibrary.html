@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - My Key Vault</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- External CSS -->
+  <link rel="stylesheet" href="HomeLibrary.css">
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header class="top-header">
+    <nav class="top-nav">
+      <a href="Home.html" class="nav-item">HOME</a>
+      
+      <div class="nav-item dropdown-container">
+        <a href="HomeLibrary.html" class="dropdown-trigger active"><i class="fa-solid fa-key"></i> MY KEY VAULT</a>
+        <div class="dropdown-menu">
+          <a href="HomeLibrary.html" class="dropdown-link">Owned Keys</a>
+          <a href="OrderHistory.html" class="dropdown-link">Order History</a>
+        </div>
+      </div>
+
+      <a href="ProfileUser.html" class="nav-item" id="userProfileLink">GUEST USER</a>
+    </nav>
+  </header>
+
+  <!-- Control & Search Bar -->
+  <section class="control-bar">
+    <div class="control-left">
+      <h2><i class="fa-solid fa-vault"></i> Purchased CD Keys</h2>
+    </div>
+
+    <div class="search-container">
+      <input type="text" id="librarySearchInput" placeholder="Search owned game keys..." oninput="searchLibrary()">
+      <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+  </section>
+
+  <!-- Main Vault Container -->
+  <main class="main-container">
+    <div class="vault-grid" id="mainGrid">
+      <!-- Dynamically populated -->
+    </div>
+  </main>
+
+  <div id="toast" class="toast-msg"></div>
+
+  <script>
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300' viewBox='0 0 200 300'%3E%3Crect width='100%25' height='100%25' fill='%232e1a52'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23fca7e9' font-family='sans-serif' font-size='16'%3EGame Cover%3C/text%3E%3C/svg%3E";
+
+    let globalKeys = [];
+    let gamesMap = {};
+
+    async function loadKeyVault() {
+      const container = document.getElementById('mainGrid');
+      if (!container) return;
+
+      // Get logged-in user email
+      const currentUserEmail = localStorage.getItem('userEmail') || localStorage.getItem('email') || '';
+
+      if (!currentUserEmail) {
+        container.innerHTML = `
+          <div class="empty-vault">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #ff6b6b;"></i>
+            <h3>No Active Session</h3>
+            <p>Please log in to view your purchased game keys.</p>
+            <a href="LoginRegister.html" class="btn-store">Login Now</a>
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        // 1. Fetch games list to map images to game titles
+        const gamesRes = await fetch('http://localhost:3000/api/games');
+        const gamesList = await gamesRes.json();
+        gamesList.forEach(g => {
+          gamesMap[g.title.toLowerCase()] = g.img;
+        });
+
+        // 2. Fetch orders directly from MySQL database for this user
+        const response = await fetch(`http://localhost:3000/api/orders/${encodeURIComponent(currentUserEmail)}`);
+        if (!response.ok) throw new Error('Failed to fetch orders');
+        
+        const orders = await response.json();
+
+        // 3. Map orders to key items
+        globalKeys = orders.map(order => ({
+          title: order.game_title,
+          img: gamesMap[(order.game_title || '').toLowerCase()] || FALLBACK_IMG,
+          cdKey: order.cd_key || 'XXXXX-XXXXX-XXXXX',
+          date: new Date(order.created_at).toLocaleDateString(),
+          orderId: `#LARP-${order.id}`
+        }));
+
+        renderKeyVault(globalKeys);
+
+      } catch (err) {
+        console.error("Error loading key vault from server:", err);
+        container.innerHTML = `
+          <div class="empty-vault">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #ff6b6b;"></i>
+            <h3>Connection Error</h3>
+            <p>Unable to load your key vault from the server.</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderKeyVault(keys) {
+      const container = document.getElementById('mainGrid');
+      if (!container) return;
+
+      if (!keys || keys.length === 0) {
+        container.innerHTML = `
+          <div class="empty-vault">
+            <i class="fa-solid fa-box-open"></i>
+            <h3>No Game Keys Owned Yet</h3>
+            <p>Purchased digital codes will appear here automatically for easy Steam redemption.</p>
+            <a href="Home.html" class="btn-store">Browse Games</a>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      keys.forEach(item => {
+        html += `
+          <div class="key-card">
+            <div class="key-card-img">
+              <span class="status-badge"><i class="fa-solid fa-check-circle"></i> Key Ready</span>
+              <img src="${item.img}" alt="${item.title}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';">
+            </div>
+            <div class="key-card-body">
+              <h3 class="game-title">${item.title}</h3>
+              
+              <div class="key-box-wrapper">
+                <label>Steam Activation Key:</label>
+                <div class="key-display">
+                  <code>${item.cdKey}</code>
+                  <button class="btn-copy" onclick="copyKey('${item.cdKey}')" title="Copy Key">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="key-actions">
+                <a href="https://store.steampowered.com/account/registerkey?key=${item.cdKey}" target="_blank" class="btn-steam">
+                  <i class="fa-brands fa-steam"></i> Redeem on Steam
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function copyKey(keyText) {
+      navigator.clipboard.writeText(keyText).then(() => {
+        showToast("CD Key copied to clipboard!");
+      }).catch(() => {
+        showToast("Failed to copy key.");
+      });
+    }
+
+    function searchLibrary() {
+      const query = document.getElementById('librarySearchInput').value.toLowerCase().trim();
+      const filtered = globalKeys.filter(k => k.title && k.title.toLowerCase().includes(query));
+      renderKeyVault(filtered);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadKeyVault();
+
+      const rawUser = localStorage.getItem('currentUser');
+      if (rawUser) {
+        try {
+          const user = JSON.parse(rawUser);
+          const name = user.full_name || user.name || 'GUEST USER';
+          const link = document.getElementById('userProfileLink');
+          if (link) link.textContent = name.toUpperCase();
+        } catch(e) {}
+      }
+    });
+  </script>
+</body>
+</html>

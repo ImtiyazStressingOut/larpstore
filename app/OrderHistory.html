@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order History - LARP Store</title>
+  <link rel="stylesheet" href="OrderHistory.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Header / Navigation -->
+    <header class="profile-header">
+      <div class="logo"><i class="fa-solid fa-gamepad" style="margin-right: 8px;"></i> LARP Store</div>
+      <nav>
+        <a href="AdminPage.html">Dashboard</a>
+        <a href="ProfileUser.html">Profile</a>
+        <a href="home.html">Home</a>
+        <a href="OrderHistory.html" class="active">Orders</a>
+        <a href="#" id="logout-btn">Logout</a>
+      </nav>
+    </header>
+
+    <!-- Page Title -->
+    <div class="page-title-section">
+      <h1>My Order History</h1>
+      <p>View all your past game purchases, transaction records, and Steam redemption keys.</p>
+    </div>
+
+    <!-- Orders Container -->
+    <section class="orders-section">
+      <div id="orders-container">
+        <!-- Dynamically populated via JavaScript -->
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300' viewBox='0 0 200 300'%3E%3Crect width='100%25' height='100%25' fill='%232e1a52'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23fca7e9' font-family='sans-serif' font-size='16'%3EGame Cover%3C/text%3E%3C/svg%3E";
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('orders-container');
+
+      // Get logged-in user email, fallback to Tester1 from your database screenshot if needed
+      const currentUserEmail = localStorage.getItem('userEmail') || localStorage.getItem('email') || 'Tester1@gmail.com';
+
+      let orders = [];
+      let gamesMap = {};
+
+      try {
+        // 1. Fetch games list to map images to order titles
+        const gamesRes = await fetch('http://localhost:3000/api/games');
+        const gamesList = await gamesRes.json();
+        gamesList.forEach(g => {
+          gamesMap[g.title.toLowerCase()] = g.img;
+        });
+
+        // 2. Fetch orders filtered by user email
+        const endpoint = `http://localhost:3000/api/orders/${currentUserEmail}`;
+        const response = await fetch(endpoint);
+        
+        if (!response.ok) throw new Error('Server returned status ' + response.status);
+        orders = await response.json();
+      } catch (err) {
+        console.error('Failed to fetch orders from server:', err);
+        container.innerHTML = `<p style="color: #ff6b6b; text-align: center;">Error connecting to server to load orders.</p>`;
+        return;
+      }
+
+      if (!orders || orders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-orders">
+            <i class="fa-solid fa-box-open" style="font-size: 3rem; margin-bottom: 15px; color: var(--text-muted);"></i>
+            <h3>No orders found</h3>
+            <p>You haven't purchased any games yet under <strong>${currentUserEmail}</strong>.</p>
+            <a href="home.html" class="btn btn-primary" style="margin-top: 15px; display: inline-block; text-decoration: none;">Go to Store</a>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      orders.forEach(order => {
+        const cdKey = order.cd_key || 'XXXXX-XXXXX-XXXXX';
+        const orderIdFormatted = `#LARP-${order.id}`;
+        
+        // Match game cover image from games list or fallback
+        const gameTitleKey = (order.game_title || '').toLowerCase();
+        const imgSrc = gamesMap[gameTitleKey] || FALLBACK_IMG;
+        
+        html += `
+          <div class="order-card" style="background: #241738; border: 1px solid #362252; padding: 20px; border-radius: 12px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 12px;">
+            <div class="order-card-header" style="display: flex; justify-content: space-between; color: #8c78a5; font-size: 0.85rem;">
+              <span><i class="fa-solid fa-receipt"></i> ${orderIdFormatted}</span>
+              <span><i class="fa-regular fa-clock"></i> ${new Date(order.created_at).toLocaleDateString()}</span>
+            </div>
+            
+            <div class="order-body" style="display: flex; gap: 20px; align-items: center;">
+              <!-- Game Cover Image -->
+              <div class="order-img-wrap" style="width: 90px; height: 120px; border-radius: 8px; overflow: hidden; background: #1b112b; flex-shrink: 0; border: 1px solid #362252;">
+                <img src="${imgSrc}" alt="${order.game_title}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';">
+              </div>
+
+              <div class="order-details" style="flex: 1;">
+                <h3 style="color: #ffffff; font-size: 1.2rem; margin-bottom: 6px;">${order.game_title}</h3>
+                <div style="color: #8c78a5; font-size: 0.9rem; display: flex; gap: 15px;">
+                  <div>Platform: <span style="color: #fff;">${order.platform || 'PC'}</span></div>
+                  <div>Edition: <span style="color: #fff;">${order.edition || 'Standard'}</span></div>
+                  <div>Qty: <span style="color: #fff;">${order.quantity || 1}</span></div>
+                </div>
+                <div style="margin-top: 10px; font-size: 0.85rem; color: #72f2eb; background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 6px; border: 1px dashed rgba(114, 242, 235, 0.4); display: flex; justify-content: space-between; align-items: center;">
+                  <span>Steam Key: <strong style="letter-spacing: 1px;">${cdKey}</strong></span>
+                  <button onclick="navigator.clipboard.writeText('${cdKey}'); alert('Steam key copied to clipboard!');" style="background: rgba(114,242,235,0.1); color: #72f2eb; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;"><i class="fa-solid fa-copy"></i> Copy</button>
+                </div>
+              </div>
+
+              <div style="text-align: right; flex-shrink: 0;">
+                <div style="font-size: 0.8rem; color: #8c78a5;">Total Paid</div>
+                <div style="font-size: 1.3rem; font-weight: bold; color: #6fe0a3;">RM ${parseFloat(order.total_price || 0).toFixed(2)}</div>
+                <div style="font-size: 0.8rem; color: #6fe0a3; margin-top: 4px;"><i class="fa-solid fa-circle-check"></i> Completed</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    });
+
+    // Logout handler
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.clear();
+        window.location.href = 'LoginRegister.html';
+      });
+    }
+  </script>
+
+</body>
+</html>

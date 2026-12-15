@@ -1,0 +1,265 @@
+/* --- Base Styling --- */
+body {
+  background-color: #f3f0ff;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* --- Container Layout --- */
+.details-container {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.back-link {
+  color: #120924;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.back-link:hover {
+  color: #4f2465;
+  transform: translateX(-4px);
+}
+
+/* --- Game Card Grid --- */
+.game-details-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  background: rgba(33, 18, 66, 0.85);
+  border: 1px solid rgba(221, 165, 241, 0.25);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.details-media img {
+  width: 100%;
+  height: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(221, 165, 241, 0.2);
+}
+
+/* --- Details Content --- */
+.game-genre {
+  display: inline-block;
+  background: rgba(123, 0, 255, 0.4);
+  color: #dda5f1;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-bottom: 14px;
+  border: 1px solid rgba(221, 165, 241, 0.2);
+}
+
+.details-info h1 {
+  margin: 0 0 16px 0;
+  font-size: 2.2rem;
+  color: #ffffff;
+}
+
+.game-description {
+  color: #d1c4e9;
+  line-height: 1.6;
+  font-size: 1rem;
+  margin-bottom: 24px;
+}
+
+.game-meta {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 0;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #b3a5d0;
+  font-size: 0.95rem;
+}
+
+.game-meta strong {
+  color: #ffffff;
+}
+
+.price-tag {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #fca7e9;
+  margin-bottom: 24px;
+}
+
+/* --- Interactive Buttons --- */
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.buy-now-btn {
+  background-color: #7b00ff;
+  color: #ffffff;
+  border: none;
+  padding: 14px 28px;
+  font-size: 1.05rem;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.buy-now-btn:hover {
+  background-color: #9224ff;
+  transform: translateY(-2px);
+}
+
+.cart-btn {
+  background-color: transparent;
+  color: #fca7e9;
+  border: 1.5px solid #fca7e9;
+  padding: 13px 22px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cart-btn:hover {
+  background-color: #fca7e9;
+  color: #120924;
+}
+
+.fav-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  padding: 13px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.fav-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #fca7e9;
+}
+
+/* --- Modal Overlay & Dialog --- */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.75);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-box {
+  background: #211242;
+  border: 1px solid rgba(221, 165, 241, 0.3);
+  border-radius: 12px;
+  padding: 28px;
+  width: 90%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+.modal-box h2 {
+  margin-top: 0;
+  color: #ffffff;
+}
+
+.modal-box p {
+  color: #d1c4e9;
+  margin-bottom: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-confirm {
+  background: #7b00ff;
+  border: none;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* --- Notification Toast --- */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background-color: #7b00ff;
+  color: #ffffff;
+  padding: 14px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  z-index: 2000;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Responsive Layout --- */
+@media (max-width: 768px) {
+  .game-details-card {
+    grid-template-columns: 1fr;
+  }
+
+  .action-buttons {
+    flex-wrap: wrap;
+  }
+
+  .buy-now-btn, .cart-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

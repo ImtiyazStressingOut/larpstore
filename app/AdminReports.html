@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - Customer Service Reports</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="admin.css"> <!-- Reusing your admin CSS -->
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <nav class="top-nav">
+      <div class="nav-brand">
+        <a href="Home.html" class="nav-item">HOME</a>
+        <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> ADMIN PANEL</span>
+      </div>
+      <div class="nav-actions">
+        <span id="adminName" class="nav-item profile-link" style="color: #ffffff; font-weight: 600; font-size: 0.95rem; margin-right: 15px;">ADMIN USER</span>
+        <a href="Home.html" class="nav-item exit-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit to Store</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Admin Layout Container -->
+  <div class="admin-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="AdminPage.html"><i class="fa-solid fa-chart-line"></i> Dashboard Overview</a></li>
+        <li><a href="GameManagement.html"><i class="fa-solid fa-gamepad"></i> Game Management</a></li>
+        <li><a href="UserAndRoles.html"><i class="fa-solid fa-users"></i> Users & Roles</a></li>
+        <li><a href="OrdersAndRevenue.html"><i class="fa-solid fa-receipt"></i> Orders & Revenue</a></li>
+        <li class="active"><a href="AdminReports.html"><i class="fa-solid fa-headset"></i> CS Reports</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-content">
+      
+      <!-- Page Title Header Card -->
+      <section class="admin-card">
+        <h2><i class="fa-solid fa-headset" style="color: var(--primary);"></i> Customer Service Inquiry Reports</h2>
+        <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.9rem;">
+          Analyze user questions, common issues, and support logs to monitor platform inquiries and improve website usability. Click status badges to toggle them.
+        </p>
+      </section>
+
+      <!-- Reports Table Card -->
+      <section class="admin-card">
+        <div class="card-header">
+          <h2>Inquiry Logs</h2>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Customer Message</th>
+                <th>Automated Bot Reply</th>
+                <th>Status (Click to Toggle)</th>
+                <th>Date / Time</th>
+              </tr>
+            </thead>
+            <tbody id="reports-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Role Verification
+      const rawUser = localStorage.getItem('currentUser');
+      let user = null;
+      try { user = JSON.parse(rawUser); } catch (e) {}
+
+      const role = user?.role || localStorage.getItem('user_role') || localStorage.getItem('role');
+      if (!role || role.toLowerCase() !== 'admin') {
+        alert('Access denied. Admin privileges required.');
+        window.location.href = 'Home.html';
+        return;
+      }
+
+      const adminNameEl = document.getElementById('adminName');
+      if (adminNameEl) {
+        adminNameEl.textContent = (user?.full_name || 'Admin').toUpperCase();
+      }
+
+      // Fetch Support Reports from Backend
+      fetchReports();
+    });
+
+    async function fetchReports() {
+      const tbody = document.getElementById('reports-table-body');
+
+      try {
+        const response = await fetch('http://localhost:3000/api/support/reports');
+        const reports = await response.json();
+
+        if (!reports || reports.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 30px; color: var(--text-muted);">No customer service reports logged yet.</td></tr>`;
+          return;
+        }
+
+        let html = '';
+        reports.forEach(r => {
+          const isReviewed = r.status === 'Already Reviewed';
+          
+          // Polished button styles matching your dashboard theme
+          const btnBg = isReviewed ? 'rgba(114, 242, 235, 0.12)' : 'rgba(252, 167, 233, 0.12)';
+          const btnColor = isReviewed ? '#72f2eb' : '#fca7e9';
+          const btnBorder = isReviewed ? 'rgba(114, 242, 235, 0.4)' : 'rgba(252, 167, 233, 0.4)';
+          const iconClass = isReviewed ? 'fa-circle-check' : 'fa-clock';
+
+          html += `
+            <tr>
+              <td style="color: var(--primary); font-weight: bold;">#SR-${r.id}</td>
+              <td style="color: var(--text-main); max-width: 250px; word-break: break-word;">${r.user_message}</td>
+              <td style="color: var(--text-muted); max-width: 250px; word-break: break-word;">${r.bot_reply}</td>
+              <td>
+                <button onclick="toggleReportStatus(${r.id}, '${r.status}')" style="background: ${btnBg}; color: ${btnColor}; border: 1px solid ${btnBorder}; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;" onmouseover="this.style.opacity='0.8';" onmouseout="this.style.opacity='1';" title="Click to toggle status">
+                  <i class="fa-solid ${iconClass}"></i> ${r.status}
+                </button>
+              </td>
+              <td style="color: var(--text-muted); font-size: 0.85rem;">${new Date(r.created_at).toLocaleString()}</td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+
+      } catch (err) {
+        console.error('Error loading reports:', err);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--danger);">Failed to load support logs from server.</td></tr>`;
+      }
+    }
+
+    async function toggleReportStatus(id, currentStatus) {
+      const newStatus = currentStatus === 'Already Reviewed' ? 'Pending Review' : 'Already Reviewed';
+
+      try {
+        const response = await fetch(`http://localhost:3000/api/support/status/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+
+        if (response.ok) {
+          fetchReports();
+        } else {
+          alert('Failed to update status on server.');
+        }
+      } catch (err) {
+        console.error('Error updating status:', err);
+        alert('Server connection error.');
+      }
+    }
+  </script> 
+
+</body>
+</html>

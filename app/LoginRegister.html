@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login & Register - Game Portal</title>
+  <link rel="stylesheet" href="LoginRegister.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="auth-wrapper">
+
+    <!-- LEFT DECORATIVE HERO BANNER -->
+    <div class="auth-banner">
+      <div class="banner-top">
+        <div class="banner-logo">LARP</div>
+        <a href="home.html" class="back-link" onclick="handleGuestLogin()">Continue as Guest &rarr;</a>
+      </div>
+      <div class="banner-content">
+        <h2>Play More,<br>Pay Less.</h2>
+      </div>
+      <div class="carousel-dots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM CONTAINER -->
+    <div class="auth-form-container">
+      
+      <div class="form-header">
+        <h1 id="formTitle">Create an account</h1>
+        <p id="formSubtitle">Already have an account? <a href="#" onclick="switchTab('login')">Log in</a></p>
+      </div>
+
+      <div id="authMessage" class="auth-message"></div>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="form active" onsubmit="handleAuth(event, 'Registration')">
+        <div class="form-row">
+          <div class="input-group">
+            <input type="text" id="registerName" placeholder="Full name" required>
+          </div>
+          <div class="input-group">
+            <input type="text" id="registerLastName" placeholder="Last name">
+          </div>
+        </div>
+        <div class="input-group">
+          <input type="email" id="registerEmail" placeholder="Email address" required>
+        </div>
+        <div class="input-group">
+          <input type="password" id="registerPassword" placeholder="Enter your password (min 6 chars)" required>
+        </div>
+        
+        <label class="checkbox-group">
+          <input type="checkbox" required> I agree to the <a href="#">Terms & Conditions</a>
+        </label>
+
+        <button type="submit" id="registerBtn" class="btn-submit">Create account</button>
+      </form>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="form" onsubmit="handleAuth(event, 'Login')">
+        <div class="input-group">
+          <input type="email" id="loginEmail" placeholder="Email address" required>
+        </div>
+        <div class="input-group">
+          <input type="password" id="loginPassword" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn-submit">Sign In</button>
+      </form>
+
+      <div class="divider">Or switch mode</div>
+
+      <!-- TOGGLE LOGIN / REGISTER BUTTON -->
+      <button type="button" id="toggleAuthModeBtn" class="social-btn" onclick="toggleAuthMode()">
+        <i class="fa-solid fa-right-to-bracket"></i> Already have an account? Log in
+      </button>
+
+    </div>
+
+  </div>
+
+<script>
+  function switchTab(tab) {
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const formTitle = document.getElementById('formTitle');
+    const formSubtitle = document.getElementById('formSubtitle');
+    const toggleBtn = document.getElementById('toggleAuthModeBtn');
+    const msgBox = document.getElementById('authMessage');
+
+    msgBox.style.display = 'none';
+
+    if (tab === 'login') {
+      loginForm.classList.add('active');
+      registerForm.classList.remove('active');
+      formTitle.innerText = 'Welcome back';
+      formSubtitle.innerHTML = `Don't have an account? <a href="#" onclick="switchTab('register')">Sign up</a>`;
+      toggleBtn.innerHTML = `<i class="fa-solid fa-user-plus"></i> Don't have an account? Register`;
+    } else {
+      registerForm.classList.add('active');
+      loginForm.classList.remove('active');
+      formTitle.innerText = 'Create an account';
+      formSubtitle.innerHTML = `Already have an account? <a href="#" onclick="switchTab('login')">Log in</a>`;
+      toggleBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Already have an account? Log in`;
+    }
+  }
+
+  function toggleAuthMode() {
+    const isLoginActive = document.getElementById('loginForm').classList.contains('active');
+    switchTab(isLoginActive ? 'register' : 'login');
+  }
+
+  function showMessage(text, isError = true) {
+    const msgBox = document.getElementById('authMessage');
+    msgBox.innerText = text;
+    msgBox.className = `auth-message ${isError ? 'error' : 'success'}`;
+  }
+
+  function handleGuestLogin() {
+    localStorage.removeItem('user_name');
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('userEmail');
+  }
+
+  async function handleAuth(event, type) {
+    event.preventDefault();
+
+    const isLogin = type === 'Login';
+    const endpoint = isLogin 
+      ? 'http://localhost:3000/api/login' 
+      : 'http://localhost:3000/api/register';
+
+    const loginEmail = document.getElementById('loginEmail').value.trim();
+    const loginPassword = document.getElementById('loginPassword').value;
+    
+    const firstName = document.getElementById('registerName')?.value.trim() || '';
+    const lastName = document.getElementById('registerLastName')?.value.trim() || '';
+    const registerName = lastName ? `${firstName} ${lastName}` : firstName;
+    const registerEmail = document.getElementById('registerEmail')?.value.trim();
+    const registerPassword = document.getElementById('registerPassword')?.value;
+
+    const payload = isLogin 
+      ? { email: loginEmail, password: loginPassword } 
+      : { name: registerName, email: registerEmail, password: registerPassword };
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        if (isLogin) {
+          if (data.user) {
+            // Save user info & email explicitly so OrderHistory.html can filter correctly
+            localStorage.setItem('currentUser', JSON.stringify(data.user));
+            localStorage.setItem('userEmail', data.user.email);
+            const displayName = data.user.full_name || data.user.name || loginEmail.split('@')[0];
+            localStorage.setItem('user_name', displayName);
+          }
+          showMessage(data.message || 'Login successful! Redirecting...', false);
+          setTimeout(() => { window.location.href = 'home.html'; }, 800);
+        } else {
+          showMessage(data.message || 'Registration successful! Please log in.', false);
+          switchTab('login');
+          document.getElementById('loginEmail').value = registerEmail;
+          document.getElementById('registerForm').reset();
+        }
+      } else {
+        showMessage(data.message || 'An error occurred.', true);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      showMessage('Unable to connect to server on port 3000.', true);
+    }
+  }
+</script>
+
+</body>
+</html>

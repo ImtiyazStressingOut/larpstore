@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - Game Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <header class="top-header">
+    <nav class="top-nav">
+      <div class="nav-brand">
+        <a href="Home.html" class="nav-item">HOME</a>
+        <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> GAME MANAGEMENT</span>
+      </div>
+      <div class="nav-actions">
+        <span id="adminName" class="nav-item profile-link">ADMIN USER</span>
+        <a href="Home.html" class="nav-item exit-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit to Store</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="admin-container">
+    <aside class="admin-sidebar">
+      <ul class="sidebar-menu">
+        <li class="active"><a href="AdminPage.html"><i class="fa-solid fa-chart-line"></i> Dashboard Overview</a></li>
+        <li><a href="GameManagement.html"><i class="fa-solid fa-gamepad"></i> Game Management</a></li>
+        <li><a href="UserAndRoles.html"><i class="fa-solid fa-users"></i> Users & Roles</a></li>
+        <li><a href="OrdersAndRevenue.html"><i class="fa-solid fa-receipt"></i> Orders & Revenue</a></li>
+        <li><a href="AdminReports.html"><i class="fa-solid fa-headset"></i> CS Reports</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      <section class="admin-card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-gamepad"></i> Game Catalog Inventory</h2>
+          <button class="btn-add" onclick="openAddGameModal()"><i class="fa-solid fa-plus"></i> Add New Game</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cover</th>
+                <th>Title</th>
+                <th>Genre</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="gamesTableBody">
+              <!-- Dynamically populated from MySQL -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Game Modal -->
+  <div id="add-game-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>Add New Game</h2>
+      <form id="addGameForm">
+        <div class="form-group">
+          <label>Game Title</label>
+          <input type="text" id="gameTitle" required placeholder="e.g. Elden Ring">
+        </div>
+        <div class="form-group">
+          <label>Genre</label>
+          <input type="text" id="gameGenre" required placeholder="e.g. Action RPG">
+        </div>
+        <div class="form-group">
+          <label>Price (RM)</label>
+          <input type="number" id="gamePrice" step="0.01" required placeholder="90.00">
+        </div>
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" id="gameImg" required placeholder="https://...">
+        </div>
+        <div class="modal-actions">
+          <button type="button" onclick="closeAddGameModal()" class="btn-cancel">Cancel</button>
+          <button type="submit" class="btn-confirm">Save Game</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const rawUser = localStorage.getItem('currentUser');
+      let user = null;
+      try { user = JSON.parse(rawUser); } catch (e) {}
+      const role = user?.role || localStorage.getItem('user_role') || localStorage.getItem('role');
+      if (!role || role.toLowerCase() !== 'admin') {
+        window.location.href = 'Home.html';
+        return;
+      }
+      document.getElementById('adminName').textContent = (user?.full_name || 'Admin').toUpperCase();
+      fetchGames();
+    });
+
+    async function fetchGames() {
+      try {
+        const res = await fetch(`${API_BASE}/games`);
+        const games = await res.json();
+        const tbody = document.getElementById('gamesTableBody');
+        
+        tbody.innerHTML = games.map((g, idx) => `
+          <tr>
+            <td>#${idx + 1}</td>
+            <td><img src="${g.img}" class="table-thumb" alt="${g.title}" onerror="this.src='https://via.placeholder.com/45'"></td>
+            <td>${g.title}</td>
+            <td>${g.genre || 'N/A'}</td>
+            <td>RM ${parseFloat(g.price).toFixed(2)}</td>
+            <td>
+              <button class="action-btn delete-btn" onclick="deleteGame('${g.id}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('addGameForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('gameTitle').value;
+      const genre = document.getElementById('gameGenre').value;
+      const price = document.getElementById('gamePrice').value;
+      const img = document.getElementById('gameImg').value;
+
+      const res = await fetch(`${API_BASE}/games`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, genre, price, img })
+      });
+
+      if (res.ok) {
+        closeAddGameModal();
+        fetchGames();
+      } else {
+        alert('Failed to add game');
+      }
+    });
+
+    async function deleteGame(id) {
+      if (!confirm('Delete this game?')) return;
+      await fetch(`${API_BASE}/games/${id}`, { method: 'DELETE' });
+      fetchGames();
+    }
+
+    function openAddGameModal() { document.getElementById('add-game-modal').classList.add('active'); }
+    function closeAddGameModal() { document.getElementById('add-game-modal').classList.remove('active'); document.getElementById('addGameForm').reset(); }
+  </script>
+</body>
+</html>

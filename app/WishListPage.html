@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - Wish List</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- External CSS -->
+  <link rel="stylesheet" href="WishListPage.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="top-header">
+  <nav class="top-nav">
+    <a href="home.html" class="nav-item">HOME</a>
+    
+    <!-- Library Dropdown Container -->
+    <div class="nav-item dropdown-container">
+      <a href="#" class="dropdown-trigger">
+        LIBRARY <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 2px;"></i>
+      </a>
+      <div class="dropdown-menu">
+        <a href="HomeLibrary.html" class="dropdown-link"><i class="fa-solid fa-gamepad"></i> Library Home</a>
+        <a href="Collection.html" class="dropdown-link"><i class="fa-solid fa-layer-group"></i> Collection</a>
+      </div>
+    </div>
+
+    <!-- Admin Navigation Link -->
+    <a href="AdminPage.html" class="nav-item admin-nav-btn" id="adminDashboardBtn" style="display: none;">
+      <i class="fa-solid fa-pen-to-square"></i> ADMIN DASHBOARD
+    </a>
+
+    <!-- Profile Link -->
+    <a href="ProfileUser.html" class="nav-item profile-link" id="profileName">GUEST USER</a>
+  </nav>
+</header>
+
+  <!-- Secondary Purple Control Bar -->
+  <section class="control-bar">
+    <div class="control-left">
+      <a href="home.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Store
+      </a>
+    </div>
+
+    <!-- Wishlist Counter Heading -->
+    <div class="wishlist-header-title">
+      <i class="fa-solid fa-heart" style="color: #fca7e9;"></i> My Saved Wish List (<span id="wishlistCount">0</span>)
+    </div>
+
+    <!-- Working Cart Link with Badge Counter -->
+    <a href="#" class="header-cart-link" onclick="openCartModal()">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span id="cart-count" class="cart-badge">0</span>
+    </a>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="wishlist-container">
+    <div class="wishlist-toolbar">
+      <h2>Saved Games</h2>
+      <button class="btn-clear-all" onclick="clearAllWishlist()">
+        <i class="fa-solid fa-trash"></i> Clear All
+      </button>
+    </div>
+
+    <!-- Dynamic Grid for Wish List Items -->
+    <div class="wishlist-grid" id="wishlistGrid">
+      <!-- Items dynamically populated via JavaScript -->
+    </div>
+  </main>
+
+  <!-- Notification Toast Popup -->
+  <div id="toast" class="toast">Action completed!</div>
+
+  <!-- JavaScript logic for Wish List & Storage Management -->
+  <script>
+    let wishlistItems = [];
+    let cartItemCount = 0;
+
+    // Load User Profile and Initial Wish List
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserProfile();
+      loadWishlist();
+    });
+
+    function loadUserProfile() {
+      const rawUser = localStorage.getItem('currentUser');
+      let user = null;
+      if (rawUser) {
+        try { user = JSON.parse(rawUser); } catch (e) { console.error(e); }
+      }
+      
+      const userName = user?.full_name || user?.name || localStorage.getItem('user_name') || 'Guest User';
+      const userRole = user?.role || localStorage.getItem('user_role') || localStorage.getItem('role');
+
+      const profileElement = document.getElementById('profileName');
+      if (profileElement) {
+        profileElement.textContent = userName.toUpperCase();
+      }
+
+      const adminBtn = document.getElementById('adminDashboardBtn');
+      if (adminBtn && userRole && userRole.toLowerCase() === 'admin') {
+        adminBtn.style.display = 'inline-flex';
+      }
+    }
+
+    // Load Wish List items from LocalStorage
+    function loadWishlist() {
+      wishlistItems = JSON.parse(localStorage.getItem('larp_wishlist')) || [];
+      renderWishlist();
+    }
+
+    function renderWishlist() {
+      const grid = document.getElementById('wishlistGrid');
+      const countLabel = document.getElementById('wishlistCount');
+
+      if (!grid) return;
+      countLabel.textContent = wishlistItems.length;
+
+      if (wishlistItems.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-wishlist">
+            <i class="fa-regular fa-heart"></i>
+            <h3>Your Wish List is currently empty</h3>
+            <p>Explore the store and click the heart icon on any game to save it for later.</p>
+            <a href="home.html" class="btn-browse">Browse Store</a>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = wishlistItems.map((item, index) => `
+        <div class="wishlist-card">
+          <div class="card-img-wrap">
+            <img src="${item.img || 'https://via.placeholder.com/300x160'}" alt="${item.title}" onerror="this.src='https://via.placeholder.com/300x160'">
+            <button class="remove-btn" onclick="removeFromWishlist(${index})" title="Remove from Wishlist">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-genre"><i class="fa-solid fa-tag"></i> ${item.genre || 'General'}</div>
+            <div class="card-price">RM ${parseFloat(item.price || 0).toFixed(2)}</div>
+            <div class="card-actions">
+              <button class="btn-add-cart" onclick="moveToCart(${index})">
+                <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeFromWishlist(index) {
+      const removedItem = wishlistItems.splice(index, 1)[0];
+      localStorage.setItem('larp_wishlist', JSON.stringify(wishlistItems));
+      renderWishlist();
+      showToast(`Removed "${removedItem.title}" from Wish List`);
+    }
+
+    function clearAllWishlist() {
+      if (wishlistItems.length === 0) return;
+      if (confirm("Are you sure you want to clear your entire wish list?")) {
+        wishlistItems = [];
+        localStorage.setItem('larp_wishlist', JSON.stringify([]));
+        renderWishlist();
+        showToast("Wish List cleared!");
+      }
+    }
+
+    function moveToCart(index) {
+      cartItemCount++;
+      const badge = document.getElementById('cart-count');
+      badge.textContent = cartItemCount;
+      badge.classList.add('active');
+      showToast(`Added "${wishlistItems[index].title}" to Cart!`);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

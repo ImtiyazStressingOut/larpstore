@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - Users & Roles</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <header class="top-header">
+    <nav class="top-nav">
+      <div class="nav-brand">
+        <a href="Home.html" class="nav-item">HOME</a>
+        <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> USERS & ROLES</span>
+      </div>
+      <div class="nav-actions">
+        <span id="adminName" class="nav-item profile-link">ADMIN USER</span>
+        <a href="Home.html" class="nav-item exit-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit to Store</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="admin-container">
+    <aside class="admin-sidebar">
+      <ul class="sidebar-menu">
+        <li class="active"><a href="AdminPage.html"><i class="fa-solid fa-chart-line"></i> Dashboard Overview</a></li>
+        <li><a href="GameManagement.html"><i class="fa-solid fa-gamepad"></i> Game Management</a></li>
+        <li><a href="UserAndRoles.html"><i class="fa-solid fa-users"></i> Users & Roles</a></li>
+        <li><a href="OrdersAndRevenue.html"><i class="fa-solid fa-receipt"></i> Orders & Revenue</a></li>
+        <!-- Added CS Reports Link -->
+        <li><a href="AdminReports.html"><i class="fa-solid fa-headset"></i> CS Reports</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      <section class="admin-card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-users"></i> User Account Management</h2>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr>
+                <td>#1</td>
+                <td>Admin User</td>
+                <td>atmin6767@gmail.com</td>
+                <td><span style="color: #fca7e9; font-weight: bold;">admin</span></td>
+                <td>
+                  <button class="action-btn edit-btn" title="Edit Role"><i class="fa-solid fa-pen"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+ <script>
+    const API_BASE = 'http://localhost:3000/api';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const rawUser = localStorage.getItem('currentUser');
+      let user = null;
+      try { user = JSON.parse(rawUser); } catch (e) {}
+
+      const role = user?.role || localStorage.getItem('user_role') || localStorage.getItem('role');
+      if (!role || role.toLowerCase() !== 'admin') {
+        alert('Access denied. Admin privileges required.');
+        window.location.href = 'Home.html';
+        return;
+      }
+
+      const adminNameEl = document.getElementById('adminName');
+      if (adminNameEl) {
+        adminNameEl.textContent = (user?.full_name || 'Admin').toUpperCase();
+      }
+
+      // Fetch users dynamically from database
+      fetchUsersFromDB();
+    });
+
+    async function fetchUsersFromDB() {
+      const tbody = document.getElementById('usersTableBody');
+      if (!tbody) return;
+
+      // Clear any pre-existing hardcoded rows right away
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #a395c4;">Loading users from database...</td></tr>`;
+
+      try {
+        const response = await fetch(`${API_BASE}/users`);
+        const users = await response.json();
+
+        if (!users || users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #a395c4;">No users found in database.</td></tr>`;
+          return;
+        }
+
+        // Dynamically build table rows from your MySQL data
+        tbody.innerHTML = users.map((u, index) => `
+          <tr>
+            <td>#${index + 1}</td>
+            <td>${u.full_name}</td>
+            <td>${u.email}</td>
+            <td><span style="color: ${u.role === 'admin' ? '#fca7e9' : '#a395c4'}; font-weight: bold;">${u.role}</span></td>
+            <td>
+              <button class="action-btn edit-btn" title="User Settings"><i class="fa-solid fa-pen"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ff5555;">Failed to load users from server.</td></tr>`;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+/* ==========================================================================
+   LARP Store - Classic Commercial Storefront Styles (home.css)
+   ========================================================================== */
+
+* { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+}
+
+body { 
+  background-color: #1a1228; 
+  color: #e0e0e0; 
+  min-height: 100vh; 
+  line-height: 1.6; 
+}
+
+/* ==========================================================================
+   Navigation & Controls
+   ========================================================================== */
+.top-header { 
+  background: #120b1c; 
+  padding: 15px 40px; 
+  border-bottom: 2px solid #2a1b3d; 
+}
+
+.top-nav { 
+  display: flex; 
+  gap: 30px; 
+  align-items: center; 
+}
+
+.top-nav .nav-item, 
+.dropdown-trigger { 
+  color: #b8a6d9; 
+  text-decoration: none; 
+  font-size: 0.9rem; 
+  font-weight: bold; 
+  letter-spacing: 1px; 
+  transition: color 0.3s; 
+}
+
+.top-nav .nav-item:hover, 
+.dropdown-link:hover, 
+.dropdown-btn:hover, 
+.wishlist-link:hover, 
+.header-cart-link:hover { 
+  color: #fca7e9; 
+}
+
+.control-bar { 
+  background: #1f1430; 
+  padding: 12px 40px; 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  border-bottom: 1px solid #362252; 
+}
+
+.control-left { 
+  display: flex; 
+  gap: 35px; 
+}
+
+.dropdown-btn { 
+  color: #b8a6d9; 
+  font-size: 1rem; 
+  font-weight: 600; 
+  cursor: pointer; 
+  display: flex; 
+  align-items: center; 
+  gap: 6px; 
+}
+
+/* ==========================================================================
+   Dropdown Menus
+   ========================================================================== */
+.dropdown-container, 
+.dropdown-container-genre { 
+  position: relative; 
+  display: inline-block; 
+}
+
+.dropdown-menu, 
+.genre-dropdown-menu {
+  display: none; 
+  position: absolute; 
+  top: 100%; 
+  left: 0; 
+  background: #241738;
+  border: 1px solid #4a2e6e; 
+  border-radius: 8px; 
+  min-width: 180px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); 
+  z-index: 1000; 
+  overflow: hidden;
+}
+
+.dropdown-container:hover .dropdown-menu, 
+.dropdown-container-genre:hover .genre-dropdown-menu, 
+.genre-dropdown-menu.show { 
+  display: block; 
+}
+
+.dropdown-link { 
+  color: #fff; 
+  padding: 10px 16px; 
+  text-decoration: none; 
+  display: block; 
+  font-size: 0.9rem; 
+  font-weight: 600; 
+  transition: all 0.2s; 
+}
+
+.dropdown-link:hover { 
+  background: #382154; 
+  color: #fca7e9;
+}
+
+.genre-dropdown-menu { 
+  background: #1e1138; 
+  min-width: 160px; 
+  border-color: rgba(255, 255, 255, 0.1); 
+  border-radius: 6px; 
+}
+
+.genre-dropdown-menu button { 
+  color: #d0c8e8; 
+  padding: 10px 16px; 
+  display: block; 
+  width: 100%; 
+  text-align: left; 
+  background: none; 
+  border: none; 
+  cursor: pointer; 
+  font-size: 0.9rem; 
+  transition: all 0.2s; 
+}
+
+.genre-dropdown-menu button:hover, 
+.genre-dropdown-menu button.active { 
+  background: #2e1a52; 
+  color: #fca7e9; 
+}
+
+/* ==========================================================================
+   Search & Header Actions
+   ========================================================================== */
+.search-container { 
+  display: flex; 
+  align-items: center; 
+  width: 450px; 
+  border-radius: 6px; 
+  overflow: hidden; 
+  border: 1px solid #4a2e6e; 
+}
+
+.search-container input { 
+  width: 100%; 
+  padding: 10px 15px; 
+  background: #2a1b3d; 
+  border: none; 
+  outline: none; 
+  font-size: 0.95rem; 
+  color: #fff; 
+}
+
+.search-container input::placeholder { 
+  color: #8c78a5; 
+}
+
+.search-btn { 
+  background: #382154; 
+  border: none; 
+  padding: 10px 18px; 
+  color: #72f2eb; 
+  font-size: 1rem; 
+  cursor: pointer; 
+  transition: all 0.2s; 
+}
+
+.search-btn:hover { 
+  background: #72f2eb; 
+  color: #120b1c; 
+}
+
+.wishlist-link, 
+.header-cart-link { 
+  color: #b8a6d9; 
+  text-decoration: none; 
+  font-size: 1rem; 
+  font-weight: 600; 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  position: relative; 
+}
+
+.wishlist-link i { 
+  color: #fca7e9; 
+}
+
+.wishlist-badge, 
+.cart-badge { 
+  background: #fca7e9; 
+  color: #120b1c; 
+  font-size: 0.75rem; 
+  font-weight: bold; 
+  padding: 2px 6px; 
+  border-radius: 50%; 
+}
+
+.cart-badge { 
+  position: absolute; 
+  top: -8px; 
+  right: -10px; 
+  display: none; 
+}
+
+.cart-badge.active { 
+  display: inline-block; 
+}
+
+/* ==========================================================================
+   Storefront Layout: Centered Hero Showcase & Multi-Column Product Grid
+   ========================================================================== */
+.store-content { 
+  width: 100%; 
+  max-width: 1400px; 
+  margin: 40px auto; 
+  padding: 0 30px; 
+  display: flex;
+  flex-direction: column;
+  align-items: center; 
+}
+
+/* Centered, Wider, and Taller Featured Hero Banner Showcase */
+.featured-hero-banner { 
+  position: relative; 
+  width: 100%; 
+  max-width: 1100px; 
+  height: 480px;      
+  border-radius: 16px; 
+  overflow: hidden; 
+  box-shadow: 0 12px 35px rgba(0,0,0,0.6); 
+  border: 1px solid #362252; 
+  background: #241738;
+  margin-bottom: 30px;
+}
+
+.featured-hero-banner img { 
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+  display: block; 
+  z-index: 1;
+}
+
+.hero-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, rgba(18, 11, 28, 0.95));
+  z-index: 2;
+}
+
+.hero-banner-content { 
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 30px 35px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px; 
+  z-index: 5; 
+}
+
+.hero-badge {
+  background: #382154;
+  color: #72f2eb;
+  border: 1px solid #4a2e6e;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  width: fit-content;
+}
+
+.hero-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+.hero-description {
+  color: #b8a6d9;
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hero-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 5px;
+}
+
+.hero-price {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #fca7e9;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Multi-Column Grid Catalog Container */
+.store-content #sideGamesList {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+  gap: 25px !important;
+  width: 100%;
+  max-width: 1300px;
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Individual Product Card Layout */
+.side-game-item { 
+  background: #241738; 
+  border: 1px solid #362252; 
+  border-radius: 12px; 
+  padding: 18px; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center;
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s; 
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.side-game-item:hover { 
+  background: #2a1b3d; 
+  transform: translateY(-4px); 
+  border-color: #4a2e6e;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+}
+
+.thumb-box { 
+  width: 130px; 
+  height: 175px; 
+  border-radius: 8px; 
+  overflow: hidden; 
+  margin-bottom: 12px;
+  border: 1px solid #4a2e6e; 
+  background: #1b112b;
+}
+
+.thumb-box img { 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+}
+
+.game-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-info h3 { 
+  color: #fff; 
+  font-size: 1.05rem; 
+  font-weight: 700; 
+  margin-bottom: 4px; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.side-game-price {
+  color: #fca7e9;
+  font-size: 0.95rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   Action Buttons
+   ========================================================================== */
+.buy-now-btn, 
+.details-btn, 
+.icon-btn, 
+.side-details-btn, 
+.btn-add-cart, 
+.btn-wishlist-toggle, 
+.btn-edit {
+  border-radius: 6px; 
+  font-weight: bold; 
+  cursor: pointer; 
+  border: none; 
+  transition: all 0.2s; 
+  display: inline-flex; 
+  align-items: center; 
+  gap: 6px; 
+  text-decoration: none;
+}
+
+.buy-now-btn { 
+  background: #fca7e9; 
+  color: #120b1c; 
+  padding: 10px 20px; 
+  font-size: 1rem; 
+}
+
+.buy-now-btn:hover { 
+  background: #ffc4f2; 
+  transform: translateY(-2px); 
+}
+
+.details-btn { 
+  background: #382154; 
+  color: #72f2eb; 
+  border: 1px solid #72f2eb; 
+  padding: 10px 18px; 
+  font-size: 1rem; 
+}
+
+.details-btn:hover, 
+.icon-btn:hover { 
+  background: #72f2eb; 
+  color: #120b1c; 
+  transform: translateY(-2px); 
+}
+
+.icon-btn { 
+  background: #382154; 
+  color: #72f2eb; 
+  border: 1px solid #4a2e6e; 
+  width: 44px; 
+  height: 44px; 
+  font-size: 1.2rem; 
+  justify-content: center; 
+}
+
+.side-details-btn { 
+  background: rgba(255, 255, 255, 0.15); 
+  color: #fff; 
+  border: 1px solid rgba(255, 255, 255, 0.2); 
+  padding: 6px 10px; 
+  font-size: 0.8rem; 
+}
+
+.side-details-btn:hover { 
+  background: rgba(255, 255, 255, 0.25); 
+}
+
+.btn-add-cart { 
+  background: rgba(255, 255, 255, 0.1); 
+  color: #fff; 
+  border: 1px solid rgba(255, 255, 255, 0.2); 
+  padding: 6px 10px; 
+  font-size: 0.8rem; 
+}
+
+.btn-add-cart:hover { 
+  background: rgba(255, 255, 255, 0.25); 
+  color: #fff; 
+}
+
+.btn-wishlist-toggle { 
+  background: rgba(255, 255, 255, 0.1); 
+  color: #fff; 
+  border: 1px solid rgba(255, 255, 255, 0.2); 
+  padding: 6px 10px; 
+  font-size: 0.8rem; 
+  justify-content: center; 
+}
+
+.btn-wishlist-toggle:hover, 
+.btn-wishlist-toggle.in-wishlist { 
+  background: rgba(252, 167, 233, 0.25); 
+  color: #fca7e9; 
+  border-color: #fca7e9; 
+}
+
+.btn-edit { 
+  background: #f39c12; 
+  color: #fff; 
+  padding: 6px 10px; 
+  font-size: 0.8rem; 
+}
+
+.btn-edit:hover { 
+  background: #d68910; 
+}
+
+/* ==========================================================================
+   Modals & Popups
+   ========================================================================== */
+.modal-overlay { 
+  position: fixed; 
+  inset: 0; 
+  background: rgba(10, 5, 18, 0.85); 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  opacity: 0; 
+  pointer-events: none; 
+  transition: opacity 0.3s; 
+  z-index: 2000; 
+}
+
+.modal-overlay.active { 
+  opacity: 1; 
+  pointer-events: auto; 
+}
+
+.modal-box { 
+  background: #241738; 
+  border: 1px solid #4a2e6e; 
+  border-radius: 12px; 
+  padding: 30px; 
+  width: 90%; 
+  max-width: 450px; 
+  text-align: center; 
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6); 
+  color: #e0e0e0; 
+}
+
+.modal-box.modal-md { 
+  max-width: 550px; 
+}
+
+.modal-box h2 { 
+  font-size: 1.5rem; 
+  margin-bottom: 8px; 
+  color: #fca7e9; 
+}
+
+.modal-box p { 
+  color: #b8a6d9; 
+  font-size: 0.95rem; 
+  margin-bottom: 20px; 
+}
+
+.quantity-controls { 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 20px; 
+  margin-bottom: 25px; 
+}
+
+.qty-btn { 
+  background: #382154; 
+  border: 1px solid #72f2eb; 
+  color: #72f2eb; 
+  width: 40px; 
+  height: 40px; 
+  font-size: 1.3rem; 
+  border-radius: 50%; 
+  cursor: pointer; 
+  transition: all 0.2s; 
+}
+
+.qty-btn:hover { 
+  background: #72f2eb; 
+  color: #120b1c; 
+}
+
+#quantity-val { 
+  font-size: 1.5rem; 
+  font-weight: bold; 
+  color: #fff; 
+}
+
+.modal-actions { 
+  display: flex; 
+  gap: 15px; 
+}
+
+.btn-cancel, 
+.btn-confirm { 
+  flex: 1; 
+  padding: 10px 18px; 
+  border-radius: 6px; 
+  font-size: 0.95rem; 
+  font-weight: bold; 
+  cursor: pointer; 
+  border: none; 
+  transition: all 0.2s; 
+}
+
+.btn-cancel { 
+  background: #382154; 
+  color: #b8a6d9; 
+}
+
+.btn-cancel:hover { 
+  background: #4a2e6e; 
+  color: #fff; 
+}
+
+.btn-confirm { 
+  background: #72f2eb; 
+  color: #120b1c; 
+}
+
+.btn-confirm:hover { 
+  background: #a1f7f2; 
+}
+
+/* Details & Reviews Modal */
+.game-details-content { 
+  text-align: left; 
+  margin-top: 15px; 
+}
+
+.game-details-content img, 
+.detail-banner-img { 
+  width: 100%; 
+  height: 180px; 
+  object-fit: cover; 
+  border-radius: 8px; 
+  margin-bottom: 15px; 
+  border: 1px solid #362252; 
+}
+
+.game-details-meta { 
+  display: flex; 
+  justify-content: space-between; 
+  color: #a395c4; 
+  font-size: 0.9rem; 
+}
+
+.highlight-price, 
+.detail-price-text { 
+  color: #fca7e9; 
+  font-weight: bold; 
+  font-size: 1.4rem; 
+  margin-bottom: 20px; 
+}
+
+.reviews-section { 
+  margin-top: 20px; 
+  border-top: 1px solid rgba(255, 255, 255, 0.15); 
+  padding-top: 15px; 
+}
+
+.reviews-section h3 { 
+  font-size: 1.1rem; 
+  color: #fca7e9; 
+  margin-bottom: 10px; 
+}
+
+.reviews-list { 
+  max-height: 180px; 
+  overflow-y: auto; 
+  margin-bottom: 15px; 
+}
+
+.review-item { 
+  background: rgba(255, 255, 255, 0.05); 
+  padding: 10px; 
+  border-radius: 6px; 
+  margin-bottom: 8px; 
+  font-size: 0.85rem; 
+}
+
+.review-header { 
+  display: flex; 
+  justify-content: space-between; 
+  margin-bottom: 5px; 
+}
+
+.review-author { 
+  font-weight: bold; 
+  color: #fff; 
+}
+
+.review-stars { 
+  color: #f39c12; 
+}
+
+.add-review-form { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px; 
+  background: rgba(0, 0, 0, 0.2); 
+  padding: 10px; 
+  border-radius: 6px; 
+}
+
+.star-rating-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #b8a6d9;
+  font-size: 0.85rem;
+}
+
+.star-rating-select select {
+  background: #1b112b;
+  border: 1px solid #382154;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.add-review-form textarea {
+  width: 100%;
+  padding: 8px;
+  background: #1b112b;
+  border: 1px solid #382154;
+  border-radius: 4px;
+  color: #fff;
+  outline: none;
+}
+
+/* Forms & Inputs */
+.edit-form-group { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 5px; 
+  text-align: left; 
+  margin-bottom: 12px; 
+}
+
+.edit-form-group input, 
+.edit-form-group textarea { 
+  width: 100%; 
+  padding: 8px; 
+  background: rgba(255, 255, 255, 0.08); 
+  border: 1px solid rgba(255, 255, 255, 0.2); 
+  border-radius: 6px; 
+  color: #fff; 
+}
+
+/* Cart Rows & Checkout */
+.cart-item-row { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  background: #1b112b; 
+  border: 1px solid #382154; 
+  padding: 15px; 
+  border-radius: 8px; 
+  margin-bottom: 12px; 
+}
+
+.cart-item-details { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 4px; 
+  text-align: left; 
+}
+
+.cart-item-details strong { 
+  color: #fff; 
+}
+
+.cart-item-details span { 
+  color: #72f2eb; 
+  font-size: 0.9rem; 
+}
+
+.cart-item-actions { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+}
+
+.cart-qty-btn, 
+.cart-remove-btn { 
+  width: 30px; 
+  height: 30px; 
+  border-radius: 4px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  border: none; 
+}
+
+.cart-qty-btn { 
+  background: #382154; 
+  border: 1px solid #4a2e6e; 
+  color: #fff; 
+}
+
+.cart-remove-btn { 
+  background: #e63946; 
+  color: #fff; 
+}
+
+.product-preview { 
+  display: flex; 
+  gap: 15px; 
+  margin-bottom: 15px; 
+  text-align: left; 
+}
+
+.product-preview img { 
+  width: 80px; 
+  height: 100px; 
+  object-fit: cover; 
+  border-radius: 6px; 
+}
+
+.checkout-total { 
+  font-size: 1.5rem; 
+  font-weight: bold; 
+  margin-bottom: 20px; 
+  color: #fca7e9; 
+}
+
+.space-between { 
+  justify-content: space-between; 
+  width: 100%; 
+}
+
+/* Toast Popup */
+.toast { 
+  visibility: hidden; 
+  min-width: 250px; 
+  background: #72f2eb; 
+  color: #120b1c; 
+  text-align: center; 
+  border-radius: 8px; 
+  padding: 12px 20px; 
+  position: fixed; 
+  z-index: 3000; 
+  right: 20px; 
+  bottom: 20px; 
+  font-size: 0.95rem; 
+  font-weight: bold; 
+  opacity: 0; 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4); 
+  transition: opacity 0.3s, bottom 0.3s; 
+}
+
+.toast.show { 
+  visibility: visible; 
+  opacity: 1; 
+  bottom: 30px; 
+}
+
+/* Make the details modal content area scrollable */
+#details-modal .modal-box {
+  max-height: 85vh; /* Restricts modal height relative to screen */
+  overflow-y: auto; /* Enables vertical scrolling inside the modal box */
+}
+
+/* Ensure the game details inner text container scrolls smoothly */
+.game-details-content {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+/* Custom scrollbar styling for the details modal */
+.game-details-content::-webkit-scrollbar,
+#details-modal .modal-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.game-details-content::-webkit-scrollbar-track,
+#details-modal .modal-box::-webkit-scrollbar-track {
+  background: #1b112b;
+  border-radius: 8px;
+}
+
+.game-details-content::-webkit-scrollbar-thumb,
+#details-modal .modal-box::-webkit-scrollbar-thumb {
+  background: #4a2e6e;
+  border-radius: 8px;
+}
+
+.game-details-content::-webkit-scrollbar-thumb:hover,
+#details-modal .modal-box::-webkit-scrollbar-thumb:hover {
+  background: #fca7e9;
+} 

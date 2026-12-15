@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Game Collection - Game Portal</title>
+  <link rel="stylesheet" href="home.css"> <!-- Reuses your main store theme styling -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .collection-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .collection-header {
+      margin-bottom: 30px;
+      border-bottom: 1px solid #362252;
+      padding-bottom: 15px;
+    }
+    .collection-header h1 {
+      font-size: 2rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .collection-header h1 i {
+      color: #72f2eb;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .game-card {
+      background: #241738;
+      border: 1px solid #362252;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      transition: transform 0.2s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+    }
+    .game-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #1b112b;
+    }
+    .game-info {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .game-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .cd-key-box {
+      background: #1b112b;
+      border: 1px dashed #72f2eb;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      color: #72f2eb;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+    .copy-btn {
+      background: transparent;
+      border: none;
+      color: #fca7e9;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+    .copy-btn:hover {
+      color: #ffffff;
+    }
+    .empty-collection {
+      text-align: center;
+      padding: 60px 20px;
+      background: #241738;
+      border-radius: 12px;
+      border: 1px solid #362252;
+      color: #8c78a5;
+    }
+    .empty-collection i {
+      font-size: 3rem;
+      color: #72f2eb;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body style="background-color: #1a1228; color: #ffffff; min-height: 100vh;">
+
+  <!-- NAVBAR -->
+  <header style="background: #241738; border-bottom: 1px solid #362252; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center;">
+    <div style="font-size: 1.3rem; font-weight: bold; color: #72f2eb;">Game Portal</div>
+    <nav style="display: flex; gap: 20px;">
+      <a href="home.html" style="color: #8c78a5; text-decoration: none; font-weight: 600;">Home</a>
+      <a href="Collection.html" style="color: #72f2eb; text-decoration: none; font-weight: 600;">Collection</a>
+      <a href="OrderHistory.html" style="color: #8c78a5; text-decoration: none; font-weight: 600;">Orders</a>
+      <a href="ProfileUser.html" style="color: #8c78a5; text-decoration: none; font-weight: 600;">Profile</a>
+    </nav>
+  </header>
+
+  <div class="collection-container">
+    <div class="collection-header">
+      <h1><i class="fa-solid fa-gamepad"></i> My Game Collection & CD Keys</h1>
+      <p style="color: #8c78a5; margin-top: 6px;">Access your purchased games and redeem your Steam CD keys below.</p>
+    </div>
+
+    <div id="collection-grid" class="games-grid">
+      <!-- Dynamically populated from orders/purchases -->
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const grid = document.getElementById('collection-grid');
+      
+      // Get logged-in user email
+      const rawUser = localStorage.getItem('currentUser');
+      let userEmail = 'atmin@larpstore.com';
+      if (rawUser) {
+        try {
+          const u = JSON.parse(rawUser);
+          if (u.email) userEmail = u.email;
+        } catch(e) {}
+      }
+
+      try {
+        // Fetch orders summary from backend to extract purchased games & CD keys
+        const res = await fetch('http://localhost:3000/api/admin/orders-summary');
+        const data = await res.json();
+        
+        // Filter orders belonging to the logged-in user (or show all if admin/demo)
+        const userOrders = data.orders.filter(o => o.username.includes(userEmail) || userEmail === 'atmin@larpstore.com');
+
+        if (userOrders.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-collection" style="grid-column: 1 / -1;">
+              <i class="fa-regular fa-folder-open"></i>
+              <h3>Your collection is empty</h3>
+              <p>Purchase games from the store to see your CD keys here!</p>
+              <a href="home.html" style="display: inline-block; margin-top: 16px; padding: 10px 20px; background: #72f2eb; color: #120b1c; border-radius: 8px; text-decoration: none; font-weight: bold;">Browse Store</a>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '';
+        userOrders.forEach(order => {
+          html += `
+            <div class="game-card">
+              <div class="game-info">
+                <div class="game-title">${order.game_title}</div>
+                <div style="font-size: 0.8rem; color: #8c78a5;">Order ID: ${order.order_id}</div>
+                <div style="font-size: 0.8rem; color: #8c78a5; margin-bottom: 8px;">Purchased: ${new Date(order.created_at).toLocaleDateString()}</div>
+                
+                <div style="font-size: 0.85rem; font-weight: 600; color: #b8a6d9;">Steam Product Key:</div>
+                <div class="cd-key-box">
+                  <span id="key-${order.order_id}">${order.cd_key}</span>
+                  <button class="copy-btn" title="Copy Key" onclick="navigator.clipboard.writeText('${order.cd_key}'); alert('CD Key copied to clipboard!');">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        grid.innerHTML = html;
+
+      } catch (err) {
+        console.error('Error loading collection:', err);
+        grid.innerHTML = `<div class="empty-collection" style="grid-column: 1 / -1;"><p>Unable to connect to server to load collection.</p></div>`;
+      }
+    });
+  </script>
+
+</body>
+</html>

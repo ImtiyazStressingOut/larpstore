@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receipt - LARP Store</title>
+<link rel="stylesheet" href="Receipt.css">
+<style>
+  /* Optimization to keep receipt cleanly on a single page during PDF export */
+  @media print {
+    body {
+      font-size: 12px;
+    }
+    .container {
+      padding: 15px !important;
+      margin: 0 auto !important;
+    }
+    .steam-key-box {
+      margin: 10px 0 !important;
+      padding: 10px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+        <line x1="13" y1="19" x2="19" y2="13"/>
+        <line x1="16" y1="16" x2="20" y2="20"/>
+        <line x1="19" y1="21" x2="21" y2="19"/>
+      </svg>
+      LARP Store
+    </div>
+    <span class="receipt-badge">Receipt</span>
+  </div>
+
+  <!-- Success block -->
+  <div class="success-block">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <div class="success-title">Payment Successful</div>
+    <div class="success-subtitle">Thank you for your purchase!</div>
+  </div>
+
+  <!-- Meta info -->
+  <div class="meta-grid">
+    <div class="meta-item">
+      <label>Order Number</label>
+      <div>#LARP-2024-0917</div>
+    </div>
+    <div class="meta-item">
+      <label>Date</label>
+      <div>26 Sep 2026, 14:32</div>
+    </div>
+    <div class="meta-item">
+      <label>Payment Method</label>
+      <div>Credit / Debit Card</div>
+    </div>
+    <div class="meta-item">
+      <label>Status</label>
+      <div>Completed</div>
+    </div>
+  </div>
+
+  <!-- Item -->
+  <div class="section-label">Purchased Item</div>
+  <div class="item">
+    <div class="item-img">
+      <img src="images/monster-hunter-wilds.jpg" alt="Game Cover">
+    </div>
+    <div class="item-info">
+      <div class="name">Monster Hunter Wilds</div>
+      <div>Platform: PlayStation 5</div>
+      <div>Edition: Standard</div>
+      <div>Region: US</div>
+      <div>Qty: 1 @ RM 117.00</div>
+    </div>
+  </div>
+
+  <!-- Steam CD Key Box -->
+  <div class="steam-key-box" style="background: rgba(114, 242, 235, 0.08); border: 1px dashed #72f2eb; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: center;">
+    <div style="font-size: 0.85rem; color: #8c78a5; margin-bottom: 4px;">YOUR STEAM REDEMPTION KEY</div>
+    <div id="receipt-cd-key" style="font-size: 1.3rem; font-weight: bold; color: #72f2eb; letter-spacing: 2px;">XXXXX-XXXXX-XXXXX</div>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('receipt-cd-key').innerText); alert('Key copied to clipboard!');" style="margin-top: 8px; background: #72f2eb; border: none; padding: 4px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; cursor: pointer;">Copy Key</button>
+  </div>
+
+  <!-- Totals -->
+  <div class="totals">
+    <div class="total-row">
+      <span>Subtotal</span>
+      <span>RM 117.00</span>
+    </div>
+    <div class="total-row">
+      <span>Estimated Tax</span>
+      <span>RM 0.00</span>
+    </div>
+    <div class="total-row grand">
+      <span>Total Paid</span>
+      <span>RM 117.00</span>
+    </div>
+  </div>
+
+  <!-- Note -->
+  <p class="note">
+    Your game key has been sent to your email.<br>
+    You can also view it any time in <strong>Order History</strong>.
+  </p>
+
+  <!-- Buttons -->
+  <div class="actions">
+    <button class="btn btn-outline">Download PDF</button>
+    <button class="btn btn-primary">Back to Store</button>
+  </div>
+
+</div>
+
+<!-- Include html2pdf library for PDF exports -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedReceipt = localStorage.getItem('lastReceipt');
+
+    if (savedReceipt) {
+      const receipt = JSON.parse(savedReceipt);
+
+      // Populate meta info
+      document.querySelector('.meta-item:nth-child(1) div').textContent = receipt.orderId;
+      document.querySelector('.meta-item:nth-child(2) div').textContent = receipt.date;
+      document.querySelector('.meta-item:nth-child(3) div').textContent = receipt.paymentMethod;
+
+      // Populate Steam CD Key
+      const cdKeyEl = document.getElementById('receipt-cd-key');
+      if (cdKeyEl && receipt.cdKey) {
+        cdKeyEl.textContent = receipt.cdKey;
+      }
+
+      // Populate item info
+      const game = receipt.game;
+      if (game) {
+        document.querySelector('.item-info .name').textContent = game.title;
+        document.querySelector('.item-info div:nth-child(2)').innerHTML = `Platform: ${game.platform || 'PC'}`;
+        document.querySelector('.item-info div:nth-child(3)').innerHTML = `Edition: ${game.edition || 'Standard'}`;
+        document.querySelector('.item-info div:nth-child(4)').innerHTML = `Region: ${game.region || 'GLOBAL'}`;
+        document.querySelector('.item-info div:nth-child(5)').innerHTML = `Qty: ${game.qty || 1} @ RM ${parseFloat(game.price).toFixed(2)}`;
+        
+        if (game.image) {
+          document.querySelector('.item-img img').src = game.image;
+        }
+      }
+
+      // Populate totals
+      const totalElements = document.querySelectorAll('.totals .total-row span:last-child');
+      if (totalElements.length >= 3) {
+        totalElements[0].textContent = `RM ${receipt.total}`; // Subtotal
+        totalElements[2].textContent = `RM ${receipt.total}`; // Total Paid
+      }
+    }
+
+    // Handle "Back to Store" button
+    const backBtn = document.querySelector('.btn-primary');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        window.location.href = 'Home.html';
+      });
+    }
+
+    // Handle "Download PDF" button with optimized single-page margins
+    const downloadBtn = document.querySelector('.btn-outline');
+    if (downloadBtn) {
+      downloadBtn.addEventListener('click', () => {
+        const element = document.querySelector('.container');
+        const actions = document.querySelector('.actions');
+
+        // Hide buttons during export
+        if (actions) actions.style.display = 'none';
+
+        const opt = {
+          margin:       [0.3, 0.4, 0.3, 0.4], // Tighter margins so everything fits cleanly on 1 page
+          filename:     `Receipt_${document.querySelector('.meta-item:nth-child(1) div').textContent.replace('#', '')}.pdf`,
+          image:        { type: 'jpeg', quality: 1 },
+          html2canvas:  { 
+            scale: 1, 
+            useCORS: true, 
+            letterRendering: true,
+            windowWidth: document.documentElement.offsetWidth 
+          },
+          jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save().then(() => {
+          // Restore action buttons after download starts
+          if (actions) actions.style.display = 'flex';
+        });
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

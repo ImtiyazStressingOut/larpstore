@@ -1,0 +1,169 @@
+/* ==========================================================================
+   LARP Store - Admin Dashboard Specific Styles
+   ========================================================================== */
+
+.action-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.btn-print {
+  background-color: #fca7e9;
+  color: #120924;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.2s ease;
+}
+
+.btn-print:hover {
+  background-color: #ffffff;
+}
+
+/* Custom Date Range Filter Styling */
+.date-filter-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.date-input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #1b112b;
+  border: 1px solid #362252;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.date-input-group label {
+  color: #a395c4;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.date-input-group input[type="date"] {
+  background: transparent;
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Style calendar picker icon color to match theme */
+.date-input-group input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) hue-rotate(200deg);
+  cursor: pointer;
+}
+
+.btn-filter-apply {
+  background: rgba(114, 242, 235, 0.1);
+  color: #72f2eb;
+  border: 1px dashed rgba(114, 242, 235, 0.4);
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn-filter-apply:hover {
+  background: rgba(114, 242, 235, 0.2);
+  border-color: #72f2eb;
+}
+
+.print-report-header {
+  display: none;
+}
+
+/* Print-specific layout styling */
+@media print {
+  body {
+    background-color: #fff !important;
+    color: #000 !important;
+  }
+
+  .top-header,
+  .admin-sidebar,
+  .btn-print,
+  .exit-btn,
+  .date-filter-wrapper {
+    display: none !important;
+  }
+
+  .admin-container {
+    display: block !important;
+    padding: 0 !important;
+  }
+
+  .admin-content {
+    padding: 0 !important;
+    gap: 20px !important;
+  }
+
+  .stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 15px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .stat-card {
+    border: 1px solid #ccc !important;
+    background: #f9f9f9 !important;
+    color: #000 !important;
+    padding: 15px !important;
+  }
+
+  .stat-card h3,
+  .stat-card p {
+    color: #000 !important;
+  }
+
+  .admin-card {
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    padding: 0 !important;
+  }
+
+  .print-report-header {
+    display: block !important;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #000;
+    padding-bottom: 10px;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+
+  .print-table th, 
+  .print-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+    color: #000;
+  }
+
+  .print-table th {
+    background-color: #f2f2f2 !important;
+    color: #000 !important;
+  }
+}

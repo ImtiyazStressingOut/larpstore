@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - Home</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header class="top-header">
+    <nav class="top-nav">
+      <a href="Home.html" class="nav-item">HOME</a>
+      
+      <div class="nav-item dropdown-container">
+        <a href="#" class="dropdown-trigger">LIBRARY <i class="fa-solid fa-chevron-down" style="font-size: 0.75rem; margin-left: 2px;"></i></a>
+        <div class="dropdown-menu">
+          <a href="HomeLibrary.html" class="dropdown-link"><i class="fa-solid fa-gamepad"></i> Library Home</a>
+          <a href="Collection.html" class="dropdown-link"><i class="fa-solid fa-layer-group"></i> Collection</a>
+        </div>
+      </div>
+
+      <a href="OrderHistory.html" class="nav-item">ORDERS</a>
+
+      <a href="AdminPage.html" class="nav-item admin-nav-btn" id="adminDashboardBtn" style="display: none;">
+        <i class="fa-solid fa-pen-to-square"></i> ADMIN DASHBOARD
+      </a>
+
+      <a href="ProfileUser.html" class="nav-item profile-link" id="profileName">GUEST USER</a>
+    </nav>
+  </header>
+
+  <!-- Secondary Control Bar -->
+  <section class="control-bar">
+    <div class="control-left">
+      <div class="dropdown-container-genre">
+        <div class="dropdown-btn" id="selectedGenreBtn">
+          Categories: All <i class="fa-solid fa-arrow-down-long"></i>
+        </div>
+        <div class="genre-dropdown-menu" id="genreDropdownMenu">
+          <button data-genre="All">All Genres</button>
+          <button data-genre="RPG">RPG</button>
+          <button data-genre="Action">Action</button>
+          <button data-genre="Adventure">Adventure</button>
+          <button data-genre="Strategy">Strategy</button>
+          <button data-genre="Fantasy">Fantasy</button>
+          <button data-genre="Sci-Fi">Sci-Fi</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Search The Store">
+      <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+
+    <a href="WishListPage.html" class="wishlist-link">
+      <i class="fa-solid fa-heart"></i> Wish List
+      <span id="wishlist-count-badge" class="wishlist-badge">0</span>
+    </a>
+
+    <a href="#" class="header-cart-link" id="cartHeaderBtn">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span id="cart-count" class="cart-badge">0</span>
+    </a>
+  </section>
+
+  <!-- Main Store Content Layout -->
+  <main class="store-content">
+    
+    <!-- Top / Left Featured Banner Showcase -->
+    <div class="featured-hero-banner" id="featuredBanner">
+      <!-- Dynamically populated via JS -->
+      <img id="heroImg" src="" alt="Featured Game" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1000&auto=format&fit=crop'">
+      <div class="hero-banner-overlay"></div>
+      <div class="hero-banner-content">
+        <span class="hero-badge"><i class="fa-solid fa-star"></i> Featured Deal of the Week</span>
+        <h2 class="hero-title" id="heroTitle">Loading Game...</h2>
+        <p class="hero-description" id="heroDesc">Explore epic worlds instantly with automated Steam CD key delivery.</p>
+        <div class="hero-footer-row">
+          <div class="hero-price" id="heroPrice">RM 0.00</div>
+          <div class="hero-actions">
+            <button class="details-btn" id="heroDetailsBtn"><i class="fa-solid fa-circle-info"></i> Details</button>
+            <button class="buy-now-btn" id="heroBuyBtn"><i class="fa-solid fa-cart-shopping"></i> Buy Now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store Catalog Section Header spanning full width below/beside -->
+    <div class="catalog-header-wrap" style="grid-column: 1 / -1; margin-top: 10px; border-bottom: 2px solid #362252; padding-bottom: 10px;">
+      <h3 style="color: #fca7e9; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-bolt"></i> Trending Store Catalog
+      </h3>
+    </div>
+
+    <!-- Multi-Column Vertical Product Grid Catalog -->
+    <div class="side-games-section" id="sideGamesList" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 25px; background: transparent; padding: 0; border: none; box-shadow: none;">
+      <!-- Populated via JavaScript -->
+    </div>
+
+  </main>
+
+  <!-- Details & Reviews Modal -->
+  <div id="details-modal" class="modal-overlay">
+    <div class="modal-box modal-md">
+      <h2 id="detailsGameTitle">Game Title</h2>
+      <div class="game-details-content">
+        <img id="detailsGameImg" src="" alt="Game Banner">
+        <div class="game-details-meta">
+          <span id="detailsGameGenre"><i class="fa-solid fa-tag"></i> RPG</span>
+          <span id="detailsGamePrice" class="highlight-price">RM 0.00</span>
+        </div>
+        <p id="detailsGameDesc">Game description here.</p>
+
+        <div class="reviews-section">
+          <h3>Customer Reviews (<span id="reviewsCount">0</span>)</h3>
+          <div class="reviews-list" id="reviewsList"></div>
+
+          <form id="addReviewForm" class="add-review-form">
+            <div class="star-rating-select">
+              <label for="reviewRating">Your Rating:</label>
+              <select id="reviewRating">
+                <option value="5">5 ★★★★★ (Excellent)</option>
+                <option value="4">4 ★★★★☆ (Good)</option>
+                <option value="3">3 ★★★☆☆ (Average)</option>
+                <option value="2">2 ★★☆☆☆ (Poor)</option>
+                <option value="1">1 ★☆☆☆☆ (Terrible)</option>
+              </select>
+            </div>
+            <textarea id="reviewText" placeholder="Write your review here..."></textarea>
+            <button type="submit" class="btn-confirm">Submit Review</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="closeDetailsBtn" class="btn-cancel">Close</button>
+        <button id="detailsAddToCartBtn" class="btn-add-cart"><i class="fa-solid fa-cart-shopping"></i> Add to Cart</button>
+        <button id="detailsBuyNowBtn" class="btn-confirm">Buy Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Game Modal (Admin) -->
+  <div id="edit-modal" class="modal-overlay">
+    <div class="modal-box modal-md">
+      <h2>Edit Game Details</h2>
+      <form id="editGameForm">
+        <input type="hidden" id="editGameIndex">
+        <div class="edit-form-group">
+          <label for="editTitle">Game Title</label>
+          <input type="text" id="editTitle" required>
+        </div>
+        <div class="edit-form-group">
+          <label for="editPrice">Price (RM)</label>
+          <input type="number" step="0.01" id="editPrice" required>
+        </div>
+        <div class="edit-form-group">
+          <label for="editImg">Image URL</label>
+          <input type="text" id="editImg" required>
+        </div>
+        <div class="edit-form-group">
+          <label for="editGenre">Genre</label>
+          <input type="text" id="editGenre">
+        </div>
+        <div class="edit-form-group">
+          <label for="editDescription">Description</label>
+          <textarea id="editDescription" rows="3"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="closeEditBtn" class="btn-cancel">Cancel</button>
+          <button type="submit" class="btn-confirm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quantity Selector Modal -->
+  <div id="quantity-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>Select Quantity</h2>
+      <p id="modalGameTitle"></p>
+      <div class="quantity-controls">
+        <button id="qtyMinusBtn" class="qty-btn">-</button>
+        <span id="quantity-val">1</span>
+        <button id="qtyPlusBtn" class="qty-btn">+</button>
+      </div>
+      <div class="modal-actions">
+        <button id="closeQtyBtn" class="btn-cancel">Cancel</button>
+        <button id="confirmQtyBtn" class="btn-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direct Buy Now Checkout Modal -->
+  <div id="checkout-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>Quick Purchase</h2>
+      <div class="product-preview">
+        <img id="product-cover" src="" alt="Game Cover">
+        <div class="product-info">
+          <div class="name" id="product-name">--</div>
+          <div>Platform: <span id="product-platform">--</span></div>
+          <div>Edition: <span id="product-edition">--</span></div>
+          <div>Region: <span id="product-region">--</span></div>
+          <div>Qty: <span id="product-qty">1</span> @ RM <span id="product-unit-price">0.00</span></div>
+        </div>
+      </div>
+      <div class="checkout-total" id="checkoutGamePrice">Total: RM 0.00</div>
+      <div class="modal-actions">
+        <button id="closeCheckoutBtn" class="btn-cancel">Cancel</button>
+        <a href="PaymentPage.html" class="btn-confirm">Complete Order</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping Cart Modal -->
+  <div id="cart-view-modal" class="modal-overlay">
+    <div class="modal-box cart-modal">
+      <h2>Your Shopping Cart</h2>
+      <div id="cart-items-container"></div>
+      <div class="modal-actions space-between">
+        <button id="closeCartBtn" class="btn-cancel">Close</button>
+        <select id="Gift0rPersonal">
+          <option value="Personal">Personal</option>
+          <option value="Gift">Gift</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Notification</div>
+
+  <!-- Floating Customer Service Widget (Logs to database) -->
+  <div id="cs-widget-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    
+    <!-- Chat Window (Hidden by default) -->
+    <div id="cs-chat-window" style="display: none; width: 320px; height: 400px; background: #241738; border: 1px solid #362252; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); flex-direction: column; overflow: hidden; margin-bottom: 12px;">
+      
+      <!-- Chat Header -->
+      <div style="background: #1f1430; padding: 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #362252;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="width: 10px; height: 10px; background: #6fe0a3; border-radius: 50%; display: inline-block;"></span>
+          <span style="color: #ffffff; font-weight: bold; font-size: 0.95rem;">LARP Support</span>
+        </div>
+        <button onclick="toggleChat()" style="background: none; border: none; color: #8c78a5; cursor: pointer; font-size: 1rem;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Chat Body / Messages -->
+      <div style="flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
+        <div style="background: #1f1430; color: #ffffff; padding: 10px 12px; border-radius: 10px; max-width: 80%; align-self: flex-start; border: 1px solid #362252;">
+          Hello! 👋 Welcome to LARP Store. How can we help you with your game keys or orders today?
+        </div>
+        <!-- Live Agent Selection Option -->
+        <div style="align-self: flex-start; display: flex; flex-direction: column; gap: 6px;">
+          <button onclick="requestLiveAgent()" style="background: #362252; color: #72f2eb; border: 1px solid #72f2eb; border-radius: 8px; padding: 8px 12px; font-size: 0.8rem; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; transition: background 0.2s;">
+            <i class="fa-solid fa-user-headset"></i> Connect with Live Agent
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Footer / Input -->
+      <div style="padding: 10px; background: #1f1430; border-top: 1px solid #362252; display: flex; gap: 8px;">
+        <input type="text" id="cs-input-msg" placeholder="Type your message..." style="flex: 1; background: #1b112b; border: 1px solid #362252; border-radius: 8px; padding: 8px 12px; color: #ffffff; font-size: 0.85rem; outline: none;" onkeypress="if(event.key === 'Enter') sendSupportMessage();">
+        <button onclick="sendSupportMessage()" style="background: #72f2eb; border: none; border-radius: 8px; width: 38px; color: #120b1c; cursor: pointer; display: flex; align-items: center; justify-content: center;"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- Floating Trigger Button -->
+    <button onclick="toggleChat()" id="cs-toggle-btn" style="background: #72f2eb; color: #120b1c; border: none; width: 55px; height: 55px; border-radius: 50%; box-shadow: 0 6px 20px rgba(114, 242, 235, 0.4); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; transition: transform 0.2s, background 0.2s;" title="Customer Support">
+      <i class="fa-solid fa-headset"></i>
+    </button>
+
+  </div>
+
+  <script>
+    function toggleChat() {
+      const chatWindow = document.getElementById('cs-chat-window');
+      if (chatWindow.style.display === 'none' || chatWindow.style.display === '') {
+        chatWindow.style.display = 'flex';
+      } else {
+        chatWindow.style.display = 'none';
+      }
+    }
+
+    function requestLiveAgent() {
+      const chatBody = document.querySelector('#cs-chat-window > div:nth-child(2)');
+      
+      const userMsg = document.createElement('div');
+      userMsg.style.cssText = "background: #72f2eb; color: #120b1c; padding: 10px 12px; border-radius: 10px; max-width: 80%; align-self: flex-end; font-weight: 500;";
+      userMsg.textContent = "Connect with Live Agent";
+      chatBody.appendChild(userMsg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+
+      setTimeout(() => {
+        const replyMsg = document.createElement('div');
+        replyMsg.style.cssText = "background: #1f1430; color: #6fe0a3; padding: 10px 12px; border-radius: 10px; max-width: 80%; align-self: flex-start; border: 1px solid #362252; font-weight: 500;";
+        replyMsg.textContent = "Connecting you to an available support agent... Please hold on.";
+        chatBody.appendChild(replyMsg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }, 800);
+    }
+
+    async function sendSupportMessage() {
+      const input = document.getElementById('cs-input-msg');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chatBody = document.querySelector('#cs-chat-window > div:nth-child(2)');
+      
+      const userMsg = document.createElement('div');
+      userMsg.style.cssText = "background: #72f2eb; color: #120b1c; padding: 10px 12px; border-radius: 10px; max-width: 80%; align-self: flex-end; font-weight: 500;";
+      userMsg.textContent = text;
+      chatBody.appendChild(userMsg);
+
+      input.value = '';
+      chatBody.scrollTop = chatBody.scrollHeight;
+
+      const botReplyText = "Thanks for reaching out! Our support team has received your message and will get back to you via email shortly. For instant game access, check your Order History for your Steam key!";
+
+      try {
+        await fetch('http://localhost:3000/api/support/message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, reply: botReplyText })
+        });
+      } catch (err) {
+        console.error('Failed to log message to server', err);
+      }
+
+      setTimeout(() => {
+        const replyMsg = document.createElement('div');
+        replyMsg.style.cssText = "background: #1f1430; color: #ffffff; padding: 10px 12px; border-radius: 10px; max-width: 80%; align-self: flex-start; border: 1px solid #362252;";
+        replyMsg.textContent = botReplyText;
+        chatBody.appendChild(replyMsg);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }, 1000);
+    }
+  </script>
+
+  <!-- External JavaScript Files -->
+  <script src="script.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

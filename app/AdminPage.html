@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - Admin Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="AdminDashboard.css">
+</head>
+<body>
+
+  <header class="top-header">
+    <nav class="top-nav">
+      <div class="nav-brand">
+        <a href="Home.html" class="nav-item">HOME</a>
+        <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> ADMIN PANEL</span>
+      </div>
+      <div class="nav-actions">
+        <span id="adminName" class="nav-item profile-link" style="color: #e0d6f6; margin-right: 15px;">ADMIN USER</span>
+        <a href="Home.html" class="nav-item exit-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit to Store</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="admin-container">
+    <aside class="admin-sidebar">
+      <ul class="sidebar-menu">
+        <li class="active"><a href="AdminPage.html"><i class="fa-solid fa-chart-line"></i> Dashboard Overview</a></li>
+        <li><a href="GameManagement.html"><i class="fa-solid fa-gamepad"></i> Game Management</a></li>
+        <li><a href="UserAndRoles.html"><i class="fa-solid fa-users"></i> Users & Roles</a></li>
+        <li><a href="OrdersAndRevenue.html"><i class="fa-solid fa-receipt"></i> Orders & Revenue</a></li>
+        <li><a href="AdminReports.html"><i class="fa-solid fa-headset"></i> CS Reports</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      
+      <!-- Printable Report Banner Header -->
+      <div class="print-report-header">
+        <h1>LARP Store - Custom Date Sales Report</h1>
+        <p>Generated Date: <span id="reportPrintDate"></span></p>
+      </div>
+
+      <div class="action-header-row">
+        <h2>Dashboard Overview</h2>
+        <button class="btn-print" onclick="printMonthlyReport()">
+          <i class="fa-solid fa-print"></i> Print Report
+        </button>
+      </div>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-gamepad"></i></div>
+          <div class="stat-info">
+            <h3>Total Games</h3>
+            <p id="statGamesCount">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-info">
+            <h3>Registered Users</h3>
+            <p id="statUsersCount">1</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+          <div class="stat-info">
+            <h3>Total Sales</h3>
+            <p id="statTotalSales">RM 0.00</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+          <h3><i class="fa-solid fa-receipt"></i> Recent Transaction Summary</h3>
+          
+          <!-- CUSTOM DATE RANGE FILTER -->
+          <div class="date-filter-wrapper">
+            <div class="date-input-group">
+              <label for="startDate">From:</label>
+              <input type="date" id="startDate">
+            </div>
+            <div class="date-input-group">
+              <label for="endDate">To:</label>
+              <input type="date" id="endDate">
+            </div>
+            <button class="btn-filter-apply" onclick="filterTransactionsByDateRange()">
+              <i class="fa-solid fa-filter"></i> Apply Filter
+            </button>
+            <button class="btn-filter-reset" onclick="resetDateFilter()">
+              Reset
+            </button>
+          </div>
+        </div>
+        <p style="color: #a395c4; margin-bottom: 20px;">
+          Filter live sales transactions by custom start and end dates.
+        </p>
+
+        <div class="table-responsive">
+          <table class="admin-table print-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Game Title</th>
+                <th>Total Price</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-orders-body">
+              <tr>
+                <td colspan="5" style="text-align: center; color: #a395c4; padding: 20px;">Loading recent sales records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    let allOrdersCache = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const rawUser = localStorage.getItem('currentUser');
+      let user = null;
+      try { user = JSON.parse(rawUser); } catch (e) {}
+
+      const role = user?.role || localStorage.getItem('user_role') || localStorage.getItem('role');
+      if (!role || role.toLowerCase() !== 'admin') {
+        alert('Access denied. Admin privileges required.');
+        window.location.href = 'Home.html';
+        return;
+      }
+
+      document.getElementById('adminName').textContent = (user?.full_name || 'Admin').toUpperCase();
+      document.getElementById('reportPrintDate').textContent = new Date().toLocaleString();
+
+      // Fetch game count overview
+      try {
+        const resGames = await fetch('http://localhost:3000/api/games');
+        const games = await resGames.json();
+        document.getElementById('statGamesCount').textContent = games.length;
+      } catch (err) {
+        console.error('Failed to fetch games count:', err);
+      }
+
+      // Fetch registered users count
+      try {
+        const resUsers = await fetch('http://localhost:3000/api/users');
+        const users = await resUsers.json();
+        document.getElementById('statUsersCount').textContent = users.length;
+      } catch (err) {
+        console.error('Failed to fetch users count:', err);
+      }
+
+      // Fetch live orders summary and cache them
+      try {
+        const resOrders = await fetch('http://localhost:3000/api/admin/orders-summary');
+        const data = await resOrders.json();
+        allOrdersCache = data.orders || [];
+
+        // Default: Show all orders initially
+        renderTable(allOrdersCache);
+      } catch (err) {
+        console.error('Failed to fetch sales summary:', err);
+        document.getElementById('dashboard-orders-body').innerHTML = `<tr><td colspan="5" style="text-align: center; color: #ff5555; padding: 20px;">Failed to load sales summary.</td></tr>`;
+      }
+    });
+
+    function filterTransactionsByDateRange() {
+      const startInput = document.getElementById('startDate').value;
+      const endInput = document.getElementById('endDate').value;
+
+      const filtered = allOrdersCache.filter(o => {
+        const orderDate = new Date(o.created_at);
+        orderDate.setHours(0, 0, 0, 0);
+
+        if (startInput && !endInput) {
+          const startDate = new Date(startInput);
+          startDate.setHours(0, 0, 0, 0);
+          return orderDate >= startDate;
+        } else if (!startInput && endInput) {
+          const endDate = new Date(endInput);
+          endDate.setHours(23, 59, 59, 999);
+          return orderDate <= endDate;
+        } else if (startInput && endInput) {
+          const startDate = new Date(startInput);
+          startDate.setHours(0, 0, 0, 0);
+          const endDate = new Date(endInput);
+          endDate.setHours(23, 59, 59, 999);
+          return orderDate >= startDate && orderDate <= endDate;
+        }
+        return true;
+      });
+
+      renderTable(filtered);
+    }
+
+    function resetDateFilter() {
+      document.getElementById('startDate').value = '';
+      document.getElementById('endDate').value = '';
+      renderTable(allOrdersCache);
+    }
+
+    function renderTable(orders) {
+      // Recalculate total sales for filtered view
+      const totalSales = orders.reduce((sum, item) => sum + parseFloat(item.total || 0), 0);
+      document.getElementById('statTotalSales').textContent = `RM ${totalSales.toFixed(2)}`;
+
+      const tbody = document.getElementById('dashboard-orders-body');
+      if (!orders || orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #a395c4; padding: 20px;">No transactions found for the selected date range.</td></tr>`;
+        return;
+      }
+
+      let html = '';
+      orders.forEach(o => {
+        html += `
+          <tr>
+            <td style="font-weight: bold; color: #fca7e9;">${o.order_id}</td>
+            <td>${o.username}</td>
+            <td>${o.game_title}</td>
+            <td style="font-weight: bold; color: #72f2eb;">RM ${parseFloat(o.total).toFixed(2)}</td>
+            <td>${new Date(o.created_at).toLocaleString()}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function printMonthlyReport() {
+      window.print();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+/* ============================================
+   LARP STORE - THEME VARIABLES
+   ============================================ */
+
+:root {
+  --bg-color: #1a1228;
+  --card-bg: #241738;
+  --tab-bg: #1f1430;
+  --primary: #72f2eb;
+  --primary-hover: #fca7e9;
+  --primary-active: #b8a6d9;
+  --focus-ring: rgba(114, 242, 235, 0.25);
+  --text-main: #ffffff;
+  --text-muted: #8c78a5;
+  --border-color: #362252;
+  --border-focus: #4a2e6e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.container {
+  background: var(--card-bg);
+  width: 100%;
+  max-width: 1000px;
+  padding: 32px 28px;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 28px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.5px;
+}
+
+.logo svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--primary);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.header-right a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.header-right a:hover {
+  color: var(--primary-hover);
+}
+
+.live-chat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-chat svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--primary);
+}
+
+.cart-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--text-main);
+  display: block;
+  cursor: pointer;
+}
+
+/* ============================================
+   TITLE + LAYOUT
+   ============================================ */
+
+.checkout-title {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 32px;
+  color: var(--text-main);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 40px;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  color: var(--text-main);
+}
+
+/* ============================================
+   INPUTS
+   ============================================ */
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.input-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b8a6d9;
+}
+
+.input-group input,
+.input-group select {
+  width: 100%;
+  padding: 10px 14px;
+  background-color: #1b112b;
+  border: 1.5px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: inherit;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+.input-group input::placeholder {
+  color: #614a7e;
+}
+
+.input-group select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2372f2eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+.input-group select option {
+  background: #1b112b;
+  color: var(--text-main);
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+.btn-submit {
+  margin-top: 8px;
+  padding: 12px 28px;
+  background-color: var(--primary);
+  color: #120b1c;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+  font-family: inherit;
+  display: block;
+  margin-left: auto;
+}
+
+.btn-submit:hover {
+  background-color: var(--primary-hover);
+  color: #120b1c;
+}
+
+.btn-submit:active {
+  transform: scale(0.98);
+}
+
+.btn-pay {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  background: var(--primary);
+  color: #120b1c;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-pay:hover {
+  background: var(--primary-hover);
+}
+
+.btn-pay:active {
+  transform: scale(0.98);
+}
+
+/* ============================================
+   LOWER SECTIONS
+   ============================================ */
+
+.section-block {
+  margin-top: 40px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 24px;
+}
+
+.section-block h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 16px;
+}
+
+/* ============================================
+   PAYMENT METHODS
+   ============================================ */
+
+.payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--tab-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.payment-option:hover {
+  border-color: var(--border-focus);
+}
+
+.payment-option input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 50%;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease;
+}
+
+.payment-option input[type="radio"]:checked {
+  border-color: var(--primary);
+}
+
+.payment-option input[type="radio"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.payment-option:has(input[type="radio"]:checked) {
+  border-color: var(--primary);
+  background: #2b1d44;
+}
+
+.payment-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #1b112b;
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.payment-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--primary);
+}
+
+.payment-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.payment-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.payment-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.payment-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(114, 242, 235, 0.1);
+  border: 1px solid var(--primary);
+  padding: 2px 8px;
+  border-radius: 100px;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   PAY PANELS (card / fpx / ewallet)
+   ============================================ */
+
+.pay-panel {
+  display: none;
+  background: var(--tab-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.pay-panel.visible {
+  display: block;
+}
+
+.pay-panel .field-row {
+  margin-bottom: 0;
+}
+
+.pay-panel .input-group:last-child {
+  margin-bottom: 0;
+}
+
+/* ============================================
+   SECURE NOTE
+   ============================================ */
+
+.secure-note {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+
+.secure-note span {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ============================================
+   SUMMARY (RIGHT COLUMN)
+   ============================================ */
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 20px;
+}
+
+.summary-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.summary-header span {
+  font-size: 0.8rem;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.summary-header span:hover {
+  color: var(--primary-hover);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+}
+
+.summary-row .info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.summary-row .info .dot {
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.summary-total div:last-child {
+  color: var(--primary);
+}
+
+.delivery-date {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 24px 0 16px;
+  color: var(--primary);
+}
+
+/* ============================================
+   PRODUCT CARD
+   ============================================ */
+
+.product {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  background: var(--tab-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.product-img {
+  width: 70px;
+  height: 90px;
+  background: #1b112b;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+}
+
+.product-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-info {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.product-info .name {
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text-main);
+  font-size: 0.9rem;
+}
+
+.product-info .price {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.9rem;
+}

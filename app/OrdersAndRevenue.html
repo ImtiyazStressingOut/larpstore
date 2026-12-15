@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARP Store - Orders & Revenue</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <header class="top-header">
+    <nav class="top-nav">
+      <div class="nav-brand">
+        <a href="Home.html" class="nav-item">HOME</a>
+        <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> ORDERS & REVENUE</span>
+      </div>
+      <div class="nav-actions">
+        <span id="adminName" class="nav-item profile-link">ADMIN USER</span>
+        <a href="Home.html" class="nav-item exit-btn"><i class="fa-solid fa-right-from-bracket"></i> Exit to Store</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="admin-container">
+    <aside class="admin-sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="AdminPage.html"><i class="fa-solid fa-chart-line"></i> Dashboard Overview</a></li>
+        <li><a href="GameManagement.html"><i class="fa-solid fa-gamepad"></i> Game Management</a></li>
+        <li><a href="UserAndRoles.html"><i class="fa-solid fa-users"></i> Users & Roles</a></li>
+        <li class="active"><a href="OrdersAndRevenue.html"><i class="fa-solid fa-receipt"></i> Orders & Revenue</a></li>
+        <li><a href="AdminReports.html"><i class="fa-solid fa-headset"></i> CS Reports</a></li>
+      </ul>
+    </aside>
+
+    <main class="admin-content">
+      <section class="admin-card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-receipt"></i> Store Orders History & Revenue</h2>
+        </div>
+
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer (Who Bought)</th>
+                <th>Game Title</th>
+                <th>Total Price</th>
+                <th>Steam CD Key</th>
+                <th>Date / Time</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Loading orders...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Role Verification
+      const rawUser = localStorage.getItem('currentUser');
+      let user = null;
+      try { user = JSON.parse(rawUser); } catch (e) {}
+      const role = user?.role || localStorage.getItem('user_role') || localStorage.getItem('role');
+      if (!role || role.toLowerCase() !== 'admin') {
+        window.location.href = 'Home.html';
+        return;
+      }
+      document.getElementById('adminName').textContent = (user?.full_name || 'Admin').toUpperCase();
+
+      // Fetch Live Orders & Revenue Data from Backend
+      const tbody = document.getElementById('orders-table-body');
+      try {
+        const res = await fetch('http://localhost:3000/api/admin/orders-summary');
+        const data = await res.json();
+
+        if (!data.orders || data.orders.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">No orders recorded yet.</td></tr>`;
+          return;
+        }
+
+        let html = '';
+        data.orders.forEach(order => {
+          html += `
+            <tr>
+              <td style="color: var(--primary); font-weight: bold;">${order.order_id}</td>
+              <td style="color: var(--text-main); font-weight: 600;"><i class="fa-solid fa-user" style="margin-right: 6px; color: var(--text-muted);"></i> ${order.username}</td>
+              <td>${order.game_title}</td>
+              <td style="color: var(--status-online); font-weight: bold;">RM ${parseFloat(order.total).toFixed(2)}</td>
+              <td style="font-family: monospace; color: var(--primary-hover); letter-spacing: 1px;">${order.cd_key}</td>
+              <td style="color: var(--text-muted); font-size: 0.85rem;">${new Date(order.created_at).toLocaleString()}</td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+      } catch (err) {
+        console.error('Error loading orders:', err);
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 20px; color: var(--danger);">Failed to load orders from server.</td></tr>`;
+      }
+    });
+  </script>
+</body>
+</html>

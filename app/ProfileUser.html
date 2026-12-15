@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile - Game Portal</title>
+  <link rel="stylesheet" href="ProfileUser.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="profile-container">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="profile-header">
+      <div class="logo">Game Portal</div>
+      <nav>
+        <a href="AdminPage.html">Dashboard</a>
+        <a href="ProfileUser.html" class="active">Profile</a>
+        <a href="home.html">Home</a>
+        <a href="OrderHistory.html">Orders</a>
+        <a href="#" id="logout-btn">Logout</a>
+      </nav>
+    </header>
+
+    <main class="profile-grid">
+
+      <!-- LEFT SIDEBAR: PROFILE SUMMARY & WISHLIST -->
+      <aside class="sidebar-column">
+        <!-- User Card -->
+        <div class="card-section text-center">
+          <div class="avatar-container" id="avatar-wrapper">
+            <img id="display-avatar-img" src="" alt="Avatar" style="display: none;">
+            <div class="avatar-placeholder" id="avatar-initials">--</div>
+            <span class="status-indicator status-online" id="current-status-dot" title="Online"></span>
+          </div>
+          <h2 class="username-display" id="display-username">Loading...</h2>
+          <p class="user-tag" id="display-usertag">#USR-000</p>
+          <div class="status-badge badge-online" id="current-status-text">Online</div>
+          <p class="bio-preview" id="preview-bio">"No bio set yet."</p>
+        </div>
+
+        <!-- Friends Card -->
+        <div class="card-section friends-card">
+          <div class="friends-header">
+            <h3><i class="fa-solid fa-user-group" style="color: #fca7e9; margin-right: 6px;"></i> Friends</h3>
+            <span class="friends-count" id="friends-count">0</span>
+          </div>
+          
+          <!-- Add Friend Input Box -->
+          <div class="add-friend-box">
+            <input type="text" id="friend-name-input" placeholder="Enter friend username or email...">
+            <button id="add-friend-btn"><i class="fa-solid fa-user-plus"></i></button>
+          </div>
+
+          <div class="friends-list" id="friends-container">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+
+        <!-- Wishlist Card -->
+        <div class="card-section wishlist-card">
+          <div class="wishlist-header">
+            <h3><i class="fa-solid fa-heart" style="color: #fca7e9; margin-right: 6px;"></i> My Wishlist</h3>
+            <span class="wishlist-count" id="wishlist-count">0</span>
+          </div>
+          <div class="wishlist-list" id="wishlist-container">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: PROFILE EDIT FORM -->
+      <section class="main-column">
+        <div class="card-section">
+          <h2>Edit Profile</h2>
+          
+          <form id="profile-form">
+
+            <!-- Horizontal Form Row 1: Username & Profile Status -->
+            <div class="form-row">
+              <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter username">
+              </div>
+
+              <div class="input-group">
+                <label for="profile-status">Profile Status</label>
+                <select id="profile-status" name="profile-status">
+                  <option value="online" selected>Online</option>
+                  <option value="idle">Idle</option>
+                  <option value="away">Away</option>
+                  <option value="offline">Offline</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Horizontal Form Row 2: Profile Picture URL / Upload -->
+            <div class="form-row">
+              <div class="input-group full-width">
+                <label for="avatar-url">Profile Picture URL (or Upload Image file)</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="url" id="avatar-url" name="avatar-url" placeholder="https://example.com/image.jpg" style="flex:1;">
+                  <input type="file" id="avatar-file" accept="image/*" style="display: none;">
+                  <button type="button" class="btn btn-secondary" onclick="document.getElementById('avatar-file').click()"><i class="fa-solid fa-upload"></i> Browse</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Horizontal Form Row 3: Date of Birth -->
+            <div class="form-row">
+              <div class="input-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob">
+              </div>
+            </div>
+
+            <!-- Bio / About Me (Full Width) -->
+            <div class="input-group full-width">
+              <label for="bio">Bio / About Me</label>
+              <textarea id="bio" name="bio" rows="4" placeholder="Tell other players about yourself..."></textarea>
+            </div>
+
+            <!-- Form Buttons (Horizontal Row) -->
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+              <button type="button" id="cancel-btn" class="btn btn-secondary">Cancel</button>
+            </div>
+
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- VIEW OTHER USER PROFILE MODAL -->
+  <div class="profile-modal" id="user-profile-modal">
+    <div class="profile-modal-content">
+      <div class="avatar-container" style="width: 80px; height: 80px;" id="modal-avatar-wrap">
+        <img id="modal-avatar-img" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+        <div class="avatar-placeholder" id="modal-initials" style="font-size: 1.2rem;">--</div>
+      </div>
+      <h3 id="modal-username">Username</h3>
+      <p id="modal-bio" style="font-style: italic; color: #fca7e9; margin: 10px 0; font-size: 0.9rem;">Bio here</p>
+      <button class="btn btn-secondary" onclick="closeProfileModal()" style="margin-top: 15px; width: 100%;">Close</button>
+    </div>
+  </div>
+
+  <!-- APP LOGIC SCRIPT -->
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300' viewBox='0 0 200 300'%3E%3Crect width='100%25' height='100%25' fill='%232e1a52'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23fca7e9' font-family='sans-serif' font-size='16'%3EGame Cover%3C/text%3E%3C/svg%3E";
+
+    function getActiveUserEmail() {
+      const rawUser = localStorage.getItem('currentUser');
+      if (rawUser) {
+        try {
+          const u = JSON.parse(rawUser);
+          if (u.email) return u.email;
+        } catch (e) {}
+      }
+      return localStorage.getItem('user_email') || 'atmin@larpstore.com';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const email = getActiveUserEmail();
+      const displayUsername = document.getElementById('display-username');
+      const displayUserTag = document.getElementById('display-usertag');
+      const avatarInitials = document.getElementById('avatar-initials');
+      const displayAvatarImg = document.getElementById('display-avatar-img');
+      const usernameInput = document.getElementById('username');
+      const statusSelect = document.getElementById('profile-status');
+      const currentStatusText = document.getElementById('current-status-text');
+      const currentStatusDot = document.getElementById('current-status-dot');
+      const bioInput = document.getElementById('bio');
+      const previewBio = document.getElementById('preview-bio');
+      const dobInput = document.getElementById('dob');
+      const avatarUrlInput = document.getElementById('avatar-url');
+
+      function getInitials(name) {
+        if (!name) return 'U';
+        const parts = name.trim().split(' ');
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return name.slice(0, 2).toUpperCase();
+      }
+
+      function updateStatusUI(status) {
+        const safeStatus = status || 'online';
+        currentStatusText.innerText = safeStatus.toUpperCase();
+        currentStatusText.className = `status-badge badge-${safeStatus}`;
+        currentStatusDot.className = `status-indicator status-${safeStatus}`;
+      }
+
+      function updateAvatarDisplay(url, name) {
+        if (url && url.trim() !== '') {
+          displayAvatarImg.src = url;
+          displayAvatarImg.style.display = 'block';
+          avatarInitials.style.display = 'none';
+        } else {
+          displayAvatarImg.style.display = 'none';
+          avatarInitials.style.display = 'flex';
+          avatarInitials.innerText = getInitials(name || usernameInput.value || 'User');
+        }
+      }
+
+      // Fetch Profile Data from database on load
+      try {
+        const res = await fetch(`${API_BASE}/profile/${email}`);
+        const profile = await res.json();
+
+        const userId = profile.userId || 1;
+        const formattedUserTag = `#USR-${String(userId).padStart(3, '0')}`;
+        displayUserTag.innerText = formattedUserTag;
+
+        const username = profile.username || 'Admin';
+        const status = profile.profile_status || 'online';
+        const bio = profile.bio || 'Exploring cyber worlds and chasing high scores.';
+        const dob = profile.dob ? profile.dob.split('T')[0] : '';
+        const avatar = profile.avatar_url || '';
+
+        displayUsername.innerText = username;
+        usernameInput.value = username;
+        statusSelect.value = status.toLowerCase();
+        bioInput.value = bio;
+        previewBio.innerText = `"${bio}"`;
+        dobInput.value = dob;
+        avatarUrlInput.value = avatar;
+
+        updateStatusUI(status);
+        updateAvatarDisplay(avatar, username);
+      } catch (err) {
+        console.error('Failed to load profile from database:', err);
+      }
+
+      renderWishlist();
+      await renderFriends();
+
+      document.getElementById('avatar-file').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(uploadEvent) {
+            avatarUrlInput.value = uploadEvent.target.result;
+            updateAvatarDisplay(uploadEvent.target.result, usernameInput.value);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      avatarUrlInput.addEventListener('input', () => {
+        updateAvatarDisplay(avatarUrlInput.value.trim(), usernameInput.value);
+      });
+
+      // Save profile details into independent `user_profiles` table
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const updatedName = usernameInput.value.trim();
+        const updatedStatus = statusSelect.value;
+        const updatedBio = bioInput.value.trim();
+        const updatedDob = dobInput.value;
+        const updatedAvatar = avatarUrlInput.value.trim();
+
+        displayUsername.innerText = updatedName;
+        avatarInitials.innerText = getInitials(updatedName);
+        previewBio.innerText = `"${updatedBio}"`;
+        updateStatusUI(updatedStatus);
+        updateAvatarDisplay(updatedAvatar, updatedName);
+
+        try {
+          const response = await fetch(`${API_BASE}/profile/save`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: email,
+              username: updatedName,
+              profileStatus: updatedStatus,
+              avatarUrl: updatedAvatar,
+              dob: updatedDob,
+              bio: updatedBio
+            })
+          });
+          const result = await response.json();
+          if(response.ok && result.success) {
+            alert('Profile saved successfully and synced with the database!');
+          } else {
+            alert('Failed to sync with database: ' + (result.message || 'Unknown error'));
+          }
+        } catch (err) {
+          console.error('Server connection error:', err);
+          alert('Server offline.');
+        }
+      });
+
+      document.getElementById('cancel-btn').addEventListener('click', () => {
+        location.reload();
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.clear();
+        window.location.href = 'LoginRegister.html';
+      });
+
+      // Add Friend Handler
+      document.getElementById('add-friend-btn').addEventListener('click', async () => {
+        const friendInput = document.getElementById('friend-name-input');
+        const friendIdentifier = friendInput.value.trim();
+        if (!friendIdentifier) return;
+
+        try {
+          const response = await fetch(`${API_BASE}/friends/add`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userEmail: email,
+              friendIdentifier: friendIdentifier
+            })
+          });
+          const result = await response.json();
+          if (result.success) {
+            friendInput.value = '';
+            await renderFriends();
+          } else {
+            alert('Failed to add friend: ' + (result.message || 'Unknown error'));
+          }
+        } catch (err) {
+          console.error('Error adding friend:', err);
+          alert('Server connection error.');
+        }
+      });
+    });
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlist-container');
+      const countBadge = document.getElementById('wishlist-count');
+      if (!container || !countBadge) return;
+
+      const wishlist = JSON.parse(localStorage.getItem('larp_wishlist')) || [];
+      countBadge.innerText = wishlist.length;
+
+      if (wishlist.length === 0) {
+        container.innerHTML = `<div class="wishlist-empty"><i class="fa-regular fa-folder-open" style="font-size: 1.5rem; margin-bottom: 6px; display: block;"></i>Your wishlist is currently empty.</div>`;
+        return;
+      }
+
+      let html = '';
+      wishlist.forEach((item, index) => {
+        const imgSrc = (item.img && !item.img.includes('via.placeholder.com')) ? item.img : FALLBACK_IMG;
+        const priceDisplay = item.price ? `RM ${parseFloat(item.price).toFixed(2)}` : 'Free';
+
+        html += `
+          <div class="wishlist-item">
+            <img src="${imgSrc}" alt="${item.title}" onerror="this.onerror=null; this.src='${FALLBACK_IMG}';">
+            <div class="wishlist-info">
+              <div class="wishlist-title" title="${item.title}">${item.title}</div>
+              <div class="wishlist-price">${priceDisplay}</div>
+            </div>
+            <div class="wishlist-actions">
+              <button class="btn-wishlist-action" title="View in Store" onclick="window.location.href='home.html'">
+                <i class="fa-solid fa-cart-shopping"></i>
+              </button>
+              <button class="btn-wishlist-action delete" title="Remove from Wishlist" onclick="removeFromWishlist(${index})">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function removeFromWishlist(index) {
+      let wishlist = JSON.parse(localStorage.getItem('larp_wishlist')) || [];
+      wishlist.splice(index, 1);
+      localStorage.setItem('larp_wishlist', JSON.stringify(wishlist));
+      renderWishlist();
+    }
+
+    async function renderFriends() {
+      const container = document.getElementById('friends-container');
+      const countBadge = document.getElementById('friends-count');
+      if (!container || !countBadge) return;
+
+      const email = getActiveUserEmail();
+      let friends = [];
+
+      try {
+        const res = await fetch(`${API_BASE}/friends/${email}`);
+        friends = await res.json();
+      } catch (err) {
+        console.error('Failed to fetch friends from database:', err);
+      }
+
+      countBadge.innerText = friends.length;
+
+      if (friends.length === 0) {
+        container.innerHTML = `<div class="friends-empty">No friends added yet.</div>`;
+        return;
+      }
+
+      let html = '';
+      friends.forEach((friend) => {
+        const initials = friend.friend_name.slice(0, 2).toUpperCase();
+        const avatarMarkup = friend.friend_avatar ? `<img src="${friend.friend_avatar}" class="friend-avatar">` : `<div class="friend-avatar">${initials}</div>`;
+
+        html += `
+          <div class="friend-item">
+            ${avatarMarkup}
+            <div class="friend-info">
+              <div class="friend-name">${friend.friend_name}</div>
+              <div class="friend-status"><span style="color:#2ecc71;">●</span> Online</div>
+            </div>
+            <div class="friend-actions">
+              <button class="btn-friend-action" title="View Profile" onclick="viewFriendProfile('${friend.friend_name}', '${friend.friend_bio || 'No bio'}', '${friend.friend_avatar || ''}')">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button class="btn-friend-action delete" title="Remove Friend" onclick="removeFriend('${friend.id}')">
+                <i class="fa-solid fa-user-minus"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    async function removeFriend(friendId) {
+      try {
+        const response = await fetch(`${API_BASE}/friends/${friendId}`, {
+          method: 'DELETE'
+        });
+        const result = await response.json();
+        if (result.success) {
+          await renderFriends();
+        } else {
+          alert('Failed to remove friend.');
+        }
+      } catch (err) {
+        console.error('Error removing friend:', err);
+        alert('Server connection error.');
+      }
+    }
+
+    function viewFriendProfile(name, bio, avatar) {
+      document.getElementById('modal-username').innerText = name;
+      document.getElementById('modal-bio').innerText = `"${bio}"`;
+      
+      const modalImg = document.getElementById('modal-avatar-img');
+      const modalInitials = document.getElementById('modal-initials');
+      
+      if (avatar && avatar.trim() !== '') {
+        modalImg.src = avatar;
+        modalImg.style.display = 'block';
+        modalInitials.style.display = 'none';
+      } else {
+        modalImg.style.display = 'none';
+        modalInitials.style.display = 'flex';
+        modalInitials.innerText = name.slice(0, 2).toUpperCase();
+      }
+
+      document.getElementById('user-profile-modal').style.display = 'flex';
+    }
+
+    function closeProfileModal() {
+      document.getElementById('user-profile-modal').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>

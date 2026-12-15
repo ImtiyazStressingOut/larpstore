@@ -1,0 +1,241 @@
+:root {
+  --bg-color: #1a1228;
+  --card-bg: #241738;
+  --tab-bg: #1f1430;
+  --primary: #72f2eb;        /* Cyan accent */
+  --primary-hover: #fca7e9;  /* Pink accent for hover */
+  --primary-active: #b8a6d9; /* Muted lavender */
+  --text-main: #ffffff;
+  --text-muted: #8c78a5;
+  --border-color: #362252;
+  --status-online: #6fe0a3;
+  --input-bg: #1b112b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Header Navbar */
+.profile-header {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+}
+
+.profile-header .logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.profile-header nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-header nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.profile-header nav a:hover {
+  color: var(--primary-hover);
+}
+
+.profile-header nav a.active {
+  color: var(--primary);
+  background-color: var(--tab-bg);
+}
+
+/* Page Title */
+.page-title-section {
+  margin-bottom: 24px;
+}
+
+.page-title-section h1 {
+  font-size: 1.75rem;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.page-title-section p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Order Card Styling */
+.orders-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  transition: border-color 0.2s;
+}
+
+.order-card:hover {
+  border-color: var(--border-focus, #4a2e6e);
+}
+
+.order-card-header {
+  background: var(--tab-bg);
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+.order-id {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.order-body {
+  padding: 20px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+@media (max-width: 700px) {
+  .order-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.order-img-wrap img {
+  width: 75px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.order-details {
+  flex: 1;
+}
+
+.order-game-title {
+  font-size: 1.15rem;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.order-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 16px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.order-meta-grid span {
+  color: var(--text-main);
+}
+
+.order-payment-method {
+  font-size: 0.8rem;
+  color: var(--primary-active);
+}
+
+.order-price-section {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 130px;
+}
+
+@media (max-width: 700px) {
+  .order-price-section {
+    text-align: left;
+    width: 100%;
+    border-top: 1px solid var(--border-color);
+    padding-top: 12px;
+  }
+}
+
+.price-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.order-total-price {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: var(--primary-hover);
+}
+
+.order-status-tag {
+  font-size: 0.8rem;
+  color: var(--status-online);
+  margin-top: 4px;
+}
+
+/* Empty State */
+.empty-orders {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 50px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-orders h3 {
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #120b1c;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}

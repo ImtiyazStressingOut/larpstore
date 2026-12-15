@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - LARP Store</title>
+<link rel="stylesheet" href="PaymentPage.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/>
+        <line x1="13" y1="19" x2="19" y2="13"/>
+        <line x1="16" y1="16" x2="20" y2="20"/>
+        <line x1="19" y1="21" x2="21" y2="19"/>
+      </svg>
+      LARP Store
+    </div>
+    <div class="header-right">
+      <a href="#">+60 16-914 2725</a>
+      <span class="live-chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+        Live Chat
+      </span>
+      <a href="Home.html" class="cart-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <h1 class="checkout-title">Checkout</h1>
+
+  <div class="layout">
+
+    <!-- ============ LEFT ============ -->
+    <div class="left">
+
+      <h2 class="section-title">Account Details</h2>
+
+      <div class="field-row">
+        <div class="input-group">
+          <label for="firstName">First Name*</label>
+          <input type="text" id="firstName" placeholder="John" required>
+        </div>
+        <div class="input-group">
+          <label for="lastName">Last Name*</label>
+          <input type="text" id="lastName" placeholder="Doe" required>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="email">Email*</label>
+        <input type="email" id="email" placeholder="john@example.com" required>
+      </div>
+
+      <div class="input-group">
+        <label for="phone">Phone Number*</label>
+        <input type="tel" id="phone" placeholder="+60 16-914 2725" required>
+      </div>
+
+      <!-- ============ PAYMENT ============ -->
+      <div class="section-block">
+        <h3>Payment</h3>
+
+        <div class="payment-list">
+
+          <!-- Credit / Debit Card -->
+          <label class="payment-option">
+            <input type="radio" name="payment" value="card" checked>
+            <div class="payment-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                <line x1="1" y1="10" x2="23" y2="10"/>
+              </svg>
+            </div>
+            <div class="payment-info">
+              <div class="payment-name">Credit / Debit Card</div>
+              <div class="payment-desc">Visa, Mastercard, Amex</div>
+            </div>
+            <span class="payment-badge">Popular</span>
+          </label>
+
+          <!-- FPX Online Banking -->
+          <label class="payment-option">
+            <input type="radio" name="payment" value="fpx">
+            <div class="payment-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 21h18"/>
+                <path d="M5 21V7l8-4v18"/>
+                <path d="M19 21V11l-6-4"/>
+                <line x1="9" y1="9" x2="9" y2="9.01"/>
+                <line x1="9" y1="12" x2="9" y2="12.01"/>
+                <line x1="9" y1="15" x2="9" y2="15.01"/>
+                <line x1="9" y1="18" x2="9" y2="18.01"/>
+              </svg>
+            </div>
+            <div class="payment-info">
+              <div class="payment-name">FPX Online Banking</div>
+              <div class="payment-desc">Maybank2u, CIMB Clicks, RHB, Public Bank</div>
+            </div>
+          </label>
+
+          <!-- E-Wallet -->
+          <label class="payment-option">
+            <input type="radio" name="payment" value="ewallet">
+            <div class="payment-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="2"/>
+                <path d="M2 10h20"/>
+                <circle cx="17" cy="14" r="1.5"/>
+              </svg>
+            </div>
+            <div class="payment-info">
+              <div class="payment-name">E-Wallet</div>
+              <div class="payment-desc">Touch 'n Go, GrabPay, Boost</div>
+            </div>
+          </label>
+
+          <!-- PayPal Option -->
+          <label class="payment-option">
+            <input type="radio" name="payment" value="paypal">
+            <div class="payment-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 11h10a3 3 0 0 1 0 6H7v4"/>
+                <path d="M7 3h7a4 4 0 0 1 0 8H7V3z"/>
+              </svg>
+            </div>
+            <div class="payment-info">
+              <div class="payment-name">PayPal</div>
+              <div class="payment-desc">Safe and secure international checkout</div>
+            </div>
+          </label>
+
+        </div>
+
+        <!-- Card details panel -->
+        <div class="pay-panel visible" id="cardDetails">
+          <div class="input-group">
+            <label for="cardNumber">Card Number</label>
+            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+          </div>
+
+          <div class="input-group">
+            <label for="cardName">Name on Card</label>
+            <input type="text" id="cardName" placeholder="JOHN DOE">
+          </div>
+
+          <div class="field-row">
+            <div class="input-group">
+              <label for="expiry">Expiry</label>
+              <input type="text" id="expiry" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div class="input-group">
+              <label for="cvv">CVV</label>
+              <input type="password" id="cvv" placeholder="123" maxlength="4">
+            </div>
+          </div>
+        </div>
+
+        <!-- FPX bank selector panel -->
+        <div class="pay-panel" id="fpxDetails">
+          <div class="input-group">
+            <label for="fpxBank">Select Your Bank</label>
+            <select id="fpxBank">
+              <option value="">-- Choose a bank --</option>
+              <option value="maybank2u">Maybank2u</option>
+              <option value="cimb">CIMB Clicks</option>
+              <option value="rhb">RHB Now</option>
+              <option value="publicbank">Public Bank PBe</option>
+              <option value="hongleong">Hong Leong Connect</option>
+              <option value="bankislam">Bank Islam</option>
+              <option value="ambank">AmBank</option>
+              <option value="bsn">BSN</option>
+              <option value="affin">Affin Bank</option>
+              <option value="alliance">Alliance Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- E-Wallet selector panel -->
+        <div class="pay-panel" id="ewalletDetails">
+          <div class="input-group">
+            <label for="ewalletProvider">Select Your E-Wallet</label>
+            <select id="ewalletProvider">
+              <option value="">-- Choose an e-wallet --</option>
+              <option value="tng">Touch 'n Go eWallet</option>
+              <option value="grabpay">GrabPay</option>
+              <option value="boost">Boost</option>
+              <option value="shopeepay">ShopeePay</option>
+              <option value="mae">MAE by Maybank</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PayPal Button Container Panel -->
+        <div class="pay-panel" id="paypalDetails">
+          <div id="paypal-button-container"></div>
+        </div>
+
+        <button class="btn-pay" type="button">Pay RM 0.00</button>
+
+        <p class="secure-note">🔒 <span>Secured</span> with 256-bit SSL encryption</p>
+      </div>
+
+    </div>
+
+    <!-- ============ RIGHT: In Your Cart ============ -->
+    <aside class="summary">
+      <div class="summary-header">
+        <h3>In Your Cart</h3>
+        <a href="Home.html" style="color: #72f2eb; text-decoration: none; font-size: 0.85rem;">Edit</a>
+      </div>
+
+      <div class="summary-row">
+        <div class="info">
+          Subtotal
+          <span class="dot">i</span>
+        </div>
+        <div id="summary-subtotal">RM 0.00</div>
+      </div>
+
+      <div class="summary-row">
+        <div class="info">
+          Estimated Tax
+          <span class="dot">i</span>
+        </div>
+        <div>RM 0.00</div>
+      </div>
+
+      <div class="summary-total">
+        <div>Total</div>
+        <div id="summary-final-total">RM 0.00</div>
+      </div>
+
+      <div class="delivery-date">Available to play instantly</div>
+
+      <div class="product">
+        <div class="product-img">
+          <img id="product-cover" src="" alt="Game Cover">
+        </div>
+        <div class="product-info">
+          <div class="name" id="product-name">Loading Game...</div>
+          <div>Platform: <span id="product-platform">--</span></div>
+          <div>Edition: <span id="product-edition">--</span></div>
+          <div>Region: <span id="product-region">--</span></div>
+          <div>Qty: <span id="product-qty">1</span> @ RM <span id="product-unit-price">0.00</span></div>
+          <div class="price" id="product-total-price">RM 0.00</div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</div>
+
+<!-- Include PayPal JavaScript SDK -->
+<script src="https://www.paypal.com/sdk/js?client-id=test&currency=MYR"></script>
+
+<script>
+  // Payment option panel toggles
+  const paymentRadios = document.querySelectorAll('input[name="payment"]');
+  const cardDetails = document.getElementById('cardDetails');
+  const fpxDetails = document.getElementById('fpxDetails');
+  const ewalletDetails = document.getElementById('ewalletDetails');
+  const paypalDetails = document.getElementById('paypalDetails');
+  const payButton = document.querySelector('.btn-pay');
+
+  function hideAll() {
+    cardDetails.classList.remove('visible');
+    fpxDetails.classList.remove('visible');
+    ewalletDetails.classList.remove('visible');
+    paypalDetails.classList.remove('visible');
+  }
+
+  function showPanel(value) {
+    hideAll();
+    if (value === 'card') {
+      cardDetails.classList.add('visible');
+      payButton.style.display = 'block';
+    } else if (value === 'fpx') {
+      fpxDetails.classList.add('visible');
+      payButton.style.display = 'block';
+    } else if (value === 'ewallet') {
+      ewalletDetails.classList.add('visible');
+      payButton.style.display = 'block';
+    } else if (value === 'paypal') {
+      paypalDetails.classList.add('visible');
+      payButton.style.display = 'none'; // Hide standard pay button for PayPal smart buttons
+      renderPayPalButton();
+    }
+  }
+
+  paymentRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) showPanel(radio.value);
+    });
+  });
+
+  const checkedRadio = document.querySelector('input[name="payment"]:checked');
+  if (checkedRadio) showPanel(checkedRadio.value);
+
+  let currentGame = null;
+
+  // Load Game Data & Handle Form Submit to Backend API
+  document.addEventListener('DOMContentLoaded', () => {
+    // Prefill user details if logged in
+    const rawUser = localStorage.getItem('currentUser');
+    if (rawUser) {
+      try {
+        const user = JSON.parse(rawUser);
+        if (user.full_name) {
+          const nameParts = user.full_name.trim().split(' ');
+          document.getElementById('firstName').value = nameParts[0] || '';
+          document.getElementById('lastName').value = nameParts.slice(1).join(' ') || 'Customer';
+        }
+        if (user.email) {
+          document.getElementById('email').value = user.email;
+        }
+      } catch (e) {
+        console.error('Error parsing currentUser:', e);
+      }
+    }
+
+    const savedGame = localStorage.getItem('checkoutGame');
+
+    if (savedGame) {
+      currentGame = JSON.parse(savedGame);
+      const total = (currentGame.price * (currentGame.qty || 1)).toFixed(2);
+
+      // Populate right sidebar details
+      document.getElementById('product-name').textContent = currentGame.title;
+      document.getElementById('product-platform').textContent = currentGame.platform || 'PC';
+      document.getElementById('product-edition').textContent = currentGame.edition || 'Standard';
+      document.getElementById('product-region').textContent = currentGame.region || 'GLOBAL';
+      document.getElementById('product-qty').textContent = currentGame.qty || 1;
+      document.getElementById('product-unit-price').textContent = parseFloat(currentGame.price).toFixed(2);
+      document.getElementById('product-total-price').textContent = `RM ${total}`;
+      document.getElementById('summary-subtotal').textContent = `RM ${total}`;
+      document.getElementById('summary-final-total').textContent = `RM ${total}`;
+      
+      if (payButton) payButton.textContent = `Pay RM ${total}`;
+      
+      if (currentGame.image) {
+        document.getElementById('product-cover').src = currentGame.image;
+      }
+    } else {
+      document.getElementById('product-name').textContent = 'No game selected';
+    }
+
+    // Submit form data + order to backend API connected to 'larpstore' and redirect to Receipt.html
+    if (payButton) {
+      payButton.addEventListener('click', async () => {
+        await executeBackendCheckout('card');
+      });
+    }
+  });
+
+  async function executeBackendCheckout(paymentMethodType) {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if (!firstName || !lastName || !email || !phone) {
+      alert('Please fill in all required Account Details fields (*).');
+      return false;
+    }
+
+    if (!currentGame) {
+      alert('No game found in checkout session. Please go back to Home and select a game.');
+      return false;
+    }
+
+    const paymentMethodLabel = 
+      paymentMethodType === 'card' ? 'Credit / Debit Card' :
+      paymentMethodType === 'fpx' ? 'FPX Online Banking' :
+      paymentMethodType === 'ewallet' ? 'E-Wallet' : 'PayPal';
+
+    const orderData = {
+      firstName,
+      lastName,
+      email,
+      phone,
+      game: currentGame,
+      paymentMethod: paymentMethodLabel
+    };
+
+    try {
+      const response = await fetch('http://localhost:3000/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData)
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server returned status ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result.success) {
+        // Save receipt details to localStorage before redirecting
+        const receiptData = {
+          orderId: `#LARP-2026-${result.orderId}`,
+          date: new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          paymentMethod: paymentMethodLabel,
+          game: currentGame,
+          total: (currentGame.price * (currentGame.qty || 1)).toFixed(2),
+          cdKey: result.cdKey
+        };
+
+        let orders = JSON.parse(localStorage.getItem('larp_orders')) || [];
+        orders.unshift(receiptData);
+        localStorage.setItem('larp_orders', JSON.stringify(orders));
+        localStorage.setItem('lastReceipt', JSON.stringify(receiptData));
+
+        // Sync to User Library / Purchases cache
+        let userPurchases = JSON.parse(localStorage.getItem('larp_user_purchases')) || [];
+        if (!userPurchases.some(g => g.title === currentGame.title)) {
+          userPurchases.push({
+            title: currentGame.title,
+            img: currentGame.image || currentGame.img,
+            price: currentGame.price,
+            cdKey: result.cdKey
+          });
+          localStorage.setItem('larp_user_purchases', JSON.stringify(userPurchases));
+          localStorage.setItem('larp_library', JSON.stringify(userPurchases));
+        }
+
+        // Clear checkout cart session and redirect to Receipt.html
+        localStorage.removeItem('checkoutGame');
+        window.location.href = 'Receipt.html';
+        return true;
+      } else {
+        alert('Checkout failed: ' + result.message);
+        return false;
+      }
+    } catch (error) {
+      console.error('Network error:', error);
+      alert('Could not connect to the server. Make sure your Node.js backend is running.');
+      return false;
+    }
+  }
+
+  let paypalRendered = false;
+  function renderPayPalButton() {
+    if (paypalRendered) return;
+    if (typeof paypal === 'undefined') return;
+
+    const totalVal = currentGame ? (currentGame.price * (currentGame.qty || 1)).toFixed(2) : '10.00';
+
+    paypal.Buttons({
+      createOrder: function(data, actions) {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        if (!firstName || !lastName || !email || !phone) {
+          alert('Please fill out all required Account Details before initiating PayPal.');
+          throw new Error('Missing account details');
+        }
+
+        return actions.order.create({
+          purchase_units: [{
+            amount: {
+              value: totalVal
+            }
+          }]
+        });
+      },
+      onApprove: async function(data, actions) {
+        return actions.order.capture().then(async function(details) {
+          await executeBackendCheckout('paypal');
+        });
+      }
+    }).render('#paypal-button-container');
+
+    paypalRendered = true;
+  }
+</script>
+
+</body>
+</html>
